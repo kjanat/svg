@@ -1777,15 +1777,19 @@ mod tests {
         check_css_grammar(value, grammar, &NO_GRAPH, UnitlessScope::ValueColumn)
     }
 
-    /// The catalog grammar of `attr` (on `element`, or its canonical value
-    /// space), asserted to be the grammar the claim quotes.
-    fn real(attr: &str, element: Option<&str>, quoted: &str) -> &'static str {
+    /// The catalog grammar of `attr` (on `element`, or its canonical value space).
+    fn catalog_grammar(attr: &str, element: Option<&str>) -> &'static str {
         let def = svg_data::attribute(attr).unwrap_or_else(|| panic!("{attr} is in the catalog"));
         let values = element.map_or(&def.values, |element| def.values_for_element(Some(element)));
         let AttributeValues::CssGrammar { grammar, .. } = values else {
             panic!("{attr} on {element:?} is not a CSS grammar: {values:?}");
         };
-        assert_eq!(*grammar, quoted, "catalog grammar of {attr} on {element:?}");
+        grammar
+    }
+
+    fn real(attr: &str, element: Option<&str>, quoted: &str) -> &'static str {
+        let grammar = catalog_grammar(attr, element);
+        assert_eq!(grammar, quoted, "catalog grammar of {attr} on {element:?}");
         grammar
     }
 
@@ -2062,8 +2066,8 @@ mod tests {
     // https://drafts.csswg.org/css-values-4/#comb-one
     // Grammars: "<length-percentage> | sub | super | top | center | bottom"
     // https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift and
-    // "static | relative | absolute | sticky | fixed | <running()>"
-    // https://drafts.csswg.org/css-position-3/#propdef-position and the
+    // the position grammar https://drafts.csswg.org/css-position-3/#propdef-position
+    // with spatial-absolute from https://drafts.csswg.org/css-spatial-1/#valdef-position-spatial-absolute, and the
     // float grammar https://drafts.csswg.org/css-page-floats-3/#propdef-float
     #[test]
     fn bar_requires_exactly_one_alternative() {
@@ -2074,11 +2078,18 @@ mod tests {
         );
         valid(shift, &["sub", "super", "-2px", "10%", "3", "TOP"]);
         invalid(shift, &["sub super", "2px sub", "auto", "middle"]);
-        let position = real(
-            "position",
-            None,
-            "static | relative | absolute | sticky | fixed | <running()>",
-        );
+        let position = catalog_grammar("position", None);
+        match position {
+            "static | relative | absolute | sticky | fixed | <running()>" => {}
+            "static | relative | absolute | sticky | fixed | spatial-absolute | <running()>" => {
+                valid(position, &["spatial-absolute"]);
+                invalid(
+                    position,
+                    &["fixed spatial-absolute", "spatial-absolute running(header)"],
+                );
+            }
+            _ => panic!("unexpected position grammar: {position:?}"),
+        }
         valid(position, &["static", "fixed", "running(header)"]);
         invalid(position, &["static fixed", "float", "running"]);
         let float = real(
