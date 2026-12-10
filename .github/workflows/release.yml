@@ -70,7 +70,7 @@ jobs:
         with:
           execution-id: ${{ inputs.beepboop_execution_id }}
           stream: main
-          operation: promote
+          operation: release
 
   create-release:
     name: create draft release
