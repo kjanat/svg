@@ -3,8 +3,8 @@ package tree_sitter_svg_path_test
 import (
 	"testing"
 
-	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 	tree_sitter_svg_path "github.com/kjanat/svg/grammars/tree-sitter-svg-path/bindings/go"
+	tree_sitter "github.com/tree-sitter/go-tree-sitter"
 )
 
 func TestCanLoadGrammar(t *testing.T) {
