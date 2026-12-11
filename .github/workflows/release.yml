@@ -168,9 +168,9 @@ jobs:
         uses: taiki-e/setup-cross-toolchain-action@0375eb1d01bea430aa3202965839a7092960a23b # v1.43.1
         with: { target: "${{ matrix.target }}" }
 
-      - name: Select release packages and check NetBSD TLS dependencies
+      - name: Select release packages and check TLS dependencies
         id: cargo-packages
-        if: contains(fromJSON('["cargo", "cross", "cargo-cross-toolchain"]'), matrix.build-tool)
+        shell: bash
         env: { TARGET: "${{ matrix.target }}" }
         run: |
           packages=$(bash scripts/release-cargo-packages.sh "$TARGET")
@@ -183,7 +183,7 @@ jobs:
           dry-run: true
           dry-run-intended: true
           ref: refs/tags/${{ needs.beepboop.outputs.tag }}
-          bin: "svg-language-server,svg-lint,svg-format"
+          bin: "${{ steps.cargo-packages.outputs.packages }}"
           package: "${{ steps.cargo-packages.outputs.packages }}"
           target: ${{ matrix.target }}
           build-tool: ${{ case(matrix.build-tool == 'cargo-cross-toolchain', 'cargo', matrix.build-tool) }}
@@ -198,9 +198,17 @@ jobs:
       # has no input for extra Cargo build flags.
       - name: build with nightly Cross and build-std
         if: matrix.build-tool == 'cross-build-std'
-        env: { target: "${{ matrix.target }}" }
-        run: cross build --config .cargo/build-std.toml --release --locked --target "${target}"
-          --bin svg-language-server --bin svg-lint --bin svg-format
+        shell: bash
+        env:
+          TARGET: "${{ matrix.target }}"
+          RELEASE_PACKAGES: "${{ steps.cargo-packages.outputs.packages }}"
+        run: |
+          IFS=, read -r -a packages <<< "$RELEASE_PACKAGES"
+          args=()
+          for package in "${packages[@]}"; do
+            args+=(--package "$package" --bin "$package")
+          done
+          cross build --config .cargo/build-std.toml --release --locked --target "$TARGET" "${args[@]}"
 
       - name: package binaries (cross-build-std)
         if: matrix.build-tool == 'cross-build-std'
