@@ -22,6 +22,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with: { tool: rust+clippy }
       - uses: Swatinem/rust-cache@v2
+      - name: Check NetBSD release dependencies
+        run: bash scripts/check-netbsd-release-dependencies.sh
       - name: Clippy (warnings are errors)
         run: cargo clippy --workspace --all-targets --all-features -- -D clippy::all -D warnings
       - name: Test

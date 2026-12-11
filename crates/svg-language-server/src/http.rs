@@ -1,5 +1,7 @@
 use std::time::Duration;
 
+/// Builds the HTTP client for the language server, including its NetBSD TLS provider.
+/// The workspace pins ureq's minor version because the provider API is unversioned.
 pub fn agent(timeout: Duration) -> ureq::Agent {
     let config = ureq::Agent::config_builder().timeout_global(Some(timeout));
     #[cfg(target_os = "netbsd")]
