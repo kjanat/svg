@@ -156,6 +156,27 @@ pub enum ElementCategory {
     TextContentChild,
 }
 
+/// Syntax used by an attribute catalogued as [`AttributeValues::Boolean`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BooleanSyntax {
+    /// Presence is true and absence is false.
+    HtmlPresence,
+    /// An ARIA true/false state.
+    AriaTrueFalse,
+}
+
+impl BooleanSyntax {
+    /// Classify a catalogued Boolean by its canonical attribute name.
+    #[must_use]
+    pub fn for_attribute(name: &str) -> Self {
+        if name.starts_with("aria-") {
+            Self::AriaTrueFalse
+        } else {
+            Self::HtmlPresence
+        }
+    }
+}
+
 /// How an attribute's value space is described.
 ///
 /// # Examples
@@ -190,7 +211,7 @@ pub enum AttributeValues {
     /// An SVG Internationalized Resource Identifier reference: a strict superset
     /// of [`Self::Url`] permitting non-ASCII characters.
     Iri,
-    /// A boolean attribute as defined by HTML.
+    /// An HTML presence boolean or an ARIA true/false state.
     Boolean,
     /// A space-separated token list.
     TokenList,
