@@ -16,6 +16,24 @@ When bumping the workspace version after a catalog refresh:
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+### Changed
+
+- Refresh the SVG catalog and generated Tree-sitter grammar from upstream.
+  Browser compatibility data now uses MDN Browser Compat Data 8.1.13 and
+  Web Features 3.50.0.
+
+### Fixed
+
+- Validate HTML presence booleans such as `autofocus`, `async`, `defer`, and
+  experimental `drawable` by their own attribute name. Accept an empty value
+  or the attribute's name (case-insensitive), not `true`, `false`, or the name
+  of another attribute.
+- Keep ARIA true/false states such as `aria-busy` distinct from HTML presence
+  booleans, and show the same syntax in language-server hover that the linter
+  accepts.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added
@@ -535,7 +553,8 @@ When bumping the workspace version after a catalog refresh:
   keyword and `text-decoration` now includes `blink`, cross-checked against the
   SVG 1.1 property index
 
-[Unreleased]: https://github.com/kjanat/svg/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/kjanat/svg/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/kjanat/svg/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kjanat/svg/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/kjanat/svg/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/kjanat/svg/compare/v0.5.0...v0.5.1
