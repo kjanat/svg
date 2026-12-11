@@ -30,7 +30,7 @@ tracing-appender     = "0.2"
 tree-sitter          = "0.27.2"
 tree-sitter-css      = "0.25"
 tree-sitter-language = "0.1"
-ureq                 = "3"
+ureq                 = { version = "3", default-features = false, features = ["gzip"] }
 url                  = "2"
 
 json-schema-sort   = { version = "0.1", default-features = false }

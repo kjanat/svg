@@ -176,6 +176,7 @@ jobs:
           dry-run-intended: true
           ref: refs/tags/${{ needs.beepboop.outputs.tag }}
           bin: "svg-language-server,svg-lint,svg-format"
+          package: "svg-language-server,svg-lint,svg-format"
           target: ${{ matrix.target }}
           build-tool: ${{ case(matrix.build-tool == 'cargo-cross-toolchain', 'cargo', matrix.build-tool) }}
           archive: svg-$tag-$target
