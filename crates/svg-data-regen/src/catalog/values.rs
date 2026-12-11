@@ -415,9 +415,7 @@ pub(super) fn apply_derived_value_space(
         attribute.values = values;
         return;
     }
-    // Attributes SVG borrows from HTML (`decoding`, `fetchpriority`,
-    // `async`/`defer`) carry no fetched grammar; resolve them from the WHATWG
-    // spec sections read directly from their HTML.
+    // Attributes SVG borrows from HTML carry no fetched grammar here.
     if let Some(values) =
         html_borrowed_value_space(&attribute.name, grammar_inputs, descriptions_by_id)
     {
@@ -494,6 +492,9 @@ fn deprecated_svg_value_space(
 /// - `decoding` image decoding hint — [`images.html`][decoding]
 /// - `fetchpriority` fetch priority attribute — [`urls-and-fetching.html`][fetchpriority]
 ///
+/// `drawable` is a presence boolean in the proposed [HTML-in-Canvas spec][drawable].
+/// SVG support is tracked in [SVGWG #1180][svg-drawable].
+///
 /// `interestfor` (interest invokers) is not yet in the WHATWG spec — an
 /// experimental attribute — but MDN's [interest invokers guide][interestfor]
 /// states its value "is the id of the target element": a single element ID
@@ -503,6 +504,8 @@ fn deprecated_svg_value_space(
 /// [script]: https://html.spec.whatwg.org/multipage/scripting.html#attr-script-async
 /// [decoding]: https://html.spec.whatwg.org/multipage/images.html#image-decoding-hint
 /// [fetchpriority]: https://html.spec.whatwg.org/multipage/urls-and-fetching.html#fetch-priority-attribute
+/// [drawable]: https://github.com/whatwg/html/pull/11588
+/// [svg-drawable]: https://github.com/w3c/svgwg/issues/1180
 /// [interestfor]: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers
 fn html_borrowed_value_space(
     name: &str,
@@ -510,8 +513,7 @@ fn html_borrowed_value_space(
     descriptions_by_id: &BTreeMap<&str, &str>,
 ) -> Option<CatalogAttributeValues> {
     match name {
-        // Presence (boolean) attributes: the script element's `async`/`defer`.
-        "async" | "defer" => Some(CatalogAttributeValues::Boolean),
+        "async" | "defer" | "drawable" => Some(CatalogAttributeValues::Boolean),
         // Single element ID reference to the interest target.
         "interestfor" => Some(CatalogAttributeValues::Id),
         // Enumerated attributes, keywords verbatim from the spec keyword tables.
@@ -632,4 +634,17 @@ fn expand_single_type_reference<'a>(
 fn is_genuinely_free_value(name: &str) -> bool {
     name == "data-*"
         || (name.starts_with("on") && name[2..].starts_with(|ch: char| ch.is_ascii_lowercase()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drawable_is_a_boolean_without_svg_grammar() {
+        assert!(matches!(
+            html_borrowed_value_space("drawable", None, &BTreeMap::new()),
+            Some(CatalogAttributeValues::Boolean)
+        ));
+    }
 }
