@@ -485,7 +485,7 @@ const fn category_label(category: svg_data::ElementCategory) -> &'static str {
 
 /// Render the attribute value-constraint block as zero, one, or two lines
 /// depending on which [`AttributeValues`] variant is present.
-fn value_constraints_lines(values: &svg_data::AttributeValues) -> Vec<String> {
+fn value_constraints_lines(name: &str, values: &svg_data::AttributeValues) -> Vec<String> {
     match values {
         svg_data::AttributeValues::Enum(vals) => {
             vec![format!("Values: `{}`", vals.join("` | `"))]
@@ -500,7 +500,12 @@ fn value_constraints_lines(values: &svg_data::AttributeValues) -> Vec<String> {
             format!("Alignments: `{}`", alignments.join("` | `")),
             format!("Scaling: `{}`", meet_or_slice.join("` | `")),
         ],
-        svg_data::AttributeValues::Boolean => vec!["Value: HTML boolean attribute".to_owned()],
+        svg_data::AttributeValues::Boolean => {
+            vec![match svg_data::BooleanSyntax::for_attribute(name) {
+                svg_data::BooleanSyntax::HtmlPresence => "Value: HTML boolean attribute".to_owned(),
+                svg_data::BooleanSyntax::AriaTrueFalse => "Value: ARIA true/false state".to_owned(),
+            }]
+        }
         svg_data::AttributeValues::TokenList => vec!["Value: space-separated tokens".to_owned()],
         svg_data::AttributeValues::CommaTokenList => {
             vec!["Value: comma-separated tokens".to_owned()]
@@ -743,7 +748,10 @@ fn format_attribute_hover_with_verdict(
     }
 
     if settings.shows(Section::Values) {
-        builder.value_constraints(value_constraints_lines(attr.values_for_profile(profile)));
+        builder.value_constraints(value_constraints_lines(
+            attr.name,
+            attr.values_for_profile(profile),
+        ));
     }
 
     append_compat_details(&mut builder, facts, rt, settings);
@@ -2600,6 +2608,8 @@ mod tests {
             ("class", "Value: space-separated tokens"),
             ("lang", "Value: BCP 47 language tag"),
             ("tabindex", "Value: integer"),
+            ("autofocus", "Value: HTML boolean attribute"),
+            ("aria-busy", "Value: ARIA true/false state"),
             ("style", "Value: CSS declaration list"),
             ("referrerpolicy", "Value: referrer policy"),
         ];

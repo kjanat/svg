@@ -987,7 +987,12 @@ mod tests {
         assert!(def.is_some(), "href is in the catalog");
         if let Some(def) = def {
             let check = |value| {
-                super::super::invalid_reason(&def.values, value, svg_data::SpecSnapshotId::LATEST)
+                super::super::invalid_reason_for(
+                    def.name,
+                    &def.values,
+                    value,
+                    svg_data::SpecSnapshotId::LATEST,
+                )
             };
             assert_eq!(check("#gradient-1"), None);
             assert_eq!(check("https://example.com/img.png"), None);

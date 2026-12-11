@@ -528,6 +528,38 @@ mod tests {
         );
     }
 
+    // HTML: "If the attribute is present, its value must either be the empty
+    // string or a value that is an ASCII case-insensitive match for the
+    // attribute's canonical name, with no leading or trailing whitespace."
+    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attribute
+    // ARIA true/false: "Value representing either true or false."
+    // https://www.w3.org/TR/wai-aria-1.2/#valuetype_true-false
+    #[test]
+    fn lint_checks_catalogued_html_and_aria_booleans() {
+        for (attribute, valid, invalid) in [
+            ("autofocus", "AUTOFOCUS", "true"),
+            ("aria-busy", "false", "autofocus"),
+        ] {
+            let diagnostics = |value| {
+                let source = format!(r#"<svg><rect {attribute}="{value}"/></svg>"#);
+                lint(source.as_bytes())
+            };
+            assert!(
+                diagnostics(valid).iter().all(|d| !matches!(
+                    d.code,
+                    DiagnosticCode::InvalidAttributeValue | DiagnosticCode::UnknownAttribute
+                )),
+                "{attribute}={valid}"
+            );
+            assert!(
+                diagnostics(invalid)
+                    .iter()
+                    .any(|d| d.code == DiagnosticCode::InvalidAttributeValue),
+                "{attribute}={invalid}"
+            );
+        }
+    }
+
     #[test]
     fn unsupported_attribute_is_distinct_from_unknown() {
         let src = br##"<svg><use href="#icon" banana="1"/></svg>"##;

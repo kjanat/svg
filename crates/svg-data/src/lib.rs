@@ -27,13 +27,13 @@ pub mod types;
 pub use types::{
     Animation, AttributeApplicability, AttributeDef, AttributeElementCompat,
     AttributeElementValues, AttributeValues, BaselineDate, BaselineQualifier, BaselineStatus,
-    BaselineTier, BrowserFlag, BrowserSupport, BrowserVersion, CatalogGraph, CatalogGraphEdge,
-    CatalogGraphEdgeKind, CatalogGraphNode, CatalogGraphNodeKind, CompatFacts, CompatSubfeature,
-    CompatSubfeatureKind, CompatVerdict, ContentModel, CssGrammarEdge, CssGrammarEdgeKind,
-    CssGrammarGraph, CssGrammarNode, CssGrammarNodeKind, DeclaredStatus, Discouraged,
-    ElementCategory, ElementDef, FeatureLifecycle, LifecycleDeclaration, ProfileLookup,
-    ProfiledAttribute, ProfiledElement, SnapshotLifecycle, SnapshotMetadata, SpecLifecycle,
-    SpecSnapshotId, VerdictReason, VerdictRecommendation,
+    BaselineTier, BooleanSyntax, BrowserFlag, BrowserSupport, BrowserVersion, CatalogGraph,
+    CatalogGraphEdge, CatalogGraphEdgeKind, CatalogGraphNode, CatalogGraphNodeKind, CompatFacts,
+    CompatSubfeature, CompatSubfeatureKind, CompatVerdict, ContentModel, CssGrammarEdge,
+    CssGrammarEdgeKind, CssGrammarGraph, CssGrammarNode, CssGrammarNodeKind, DeclaredStatus,
+    Discouraged, ElementCategory, ElementDef, FeatureLifecycle, LifecycleDeclaration,
+    ProfileLookup, ProfiledAttribute, ProfiledElement, SnapshotLifecycle, SnapshotMetadata,
+    SpecLifecycle, SpecSnapshotId, VerdictReason, VerdictRecommendation,
 };
 
 use catalog::{

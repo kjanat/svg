@@ -27,17 +27,23 @@ mod tokens;
 
 use std::borrow::Cow;
 
-use svg_data::{AttributeApplicability, AttributeDef, AttributeValues, SpecSnapshotId};
+use svg_data::{
+    AttributeApplicability, AttributeDef, AttributeValues, BooleanSyntax, SpecSnapshotId,
+};
 
 /// Why `value` is invalid for `values` under `profile`, or `None` when it is
-/// valid or its value space has no check. Use [`invalid_reason_for`] for
-/// booleans: their syntax depends on the attribute name.
-pub fn invalid_reason(
+/// valid or its value space has no check.
+fn invalid_reason(
+    attr: &str,
     values: &AttributeValues,
     value: &str,
     profile: SpecSnapshotId,
 ) -> Option<String> {
     match values {
+        AttributeValues::Boolean => match BooleanSyntax::for_attribute(attr) {
+            BooleanSyntax::HtmlPresence => tokens::check_html_boolean(attr, value),
+            BooleanSyntax::AriaTrueFalse => tokens::check_aria_boolean(value),
+        },
         AttributeValues::Enum(keywords) => keyword::check_enum(value, keywords),
         AttributeValues::Transform(functions) => geometry::check_transform(value, functions),
         AttributeValues::PreserveAspectRatio {
@@ -73,7 +79,7 @@ pub fn invalid_reason(
             graph,
             css_grammar::UnitlessScope::for_profile(profile),
         ),
-        AttributeValues::Boolean | AttributeValues::FreeText | AttributeValues::Unresolved => None,
+        AttributeValues::FreeText | AttributeValues::Unresolved => None,
     }
 }
 
@@ -143,14 +149,6 @@ fn check_attribute_value(
     profile: SpecSnapshotId,
     check_ranges: bool,
 ) -> Option<String> {
-    // In the catalog, non-ARIA booleans use HTML presence semantics.
-    if matches!(values, AttributeValues::Boolean) {
-        return if attr.starts_with("aria-") {
-            tokens::check_aria_boolean(value)
-        } else {
-            tokens::check_html_boolean(attr, value)
-        };
-    }
     if attr == "d"
         && matches!(values, AttributeValues::CssGrammar { grammar, .. } if *grammar == D_PROPERTY_GRAMMAR)
     {
@@ -181,7 +179,7 @@ fn check_attribute_value(
             false,
         );
     }
-    invalid_reason(values, value, profile).or_else(|| {
+    invalid_reason(attr, values, value, profile).or_else(|| {
         if check_ranges {
             constraints::check(attr, values, value)
         } else {
@@ -422,7 +420,8 @@ mod tests {
     #[test]
     fn free_text_and_unresolved_have_no_check() {
         assert_eq!(
-            invalid_reason(
+            invalid_reason_for(
+                "example",
                 &AttributeValues::FreeText,
                 "anything",
                 SpecSnapshotId::LATEST
@@ -430,7 +429,8 @@ mod tests {
             None
         );
         assert_eq!(
-            invalid_reason(
+            invalid_reason_for(
+                "example",
                 &AttributeValues::Unresolved,
                 "anything",
                 SpecSnapshotId::LATEST
