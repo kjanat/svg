@@ -8,7 +8,7 @@ use std::{
     collections::HashMap,
     process::ExitCode,
     sync::{
-        Arc, Mutex as StdMutex, OnceLock, RwLock as StdRwLock,
+        Arc, Mutex as StdMutex,
         atomic::{AtomicBool, Ordering},
     },
 };
@@ -95,7 +95,7 @@ use positions::{
     byte_col_to_utf16, byte_offset_for_position, position_for_byte_offset, u32_from_usize,
 };
 use stylesheets::{
-    CachedStylesheet, ClassDefinitionHover, CustomPropertyDefinitionHover,
+    CachedStylesheet, ClassDefinitionHover, CustomPropertyDefinitionHover, StylesheetCache,
     class_definition_hovers_from_stylesheet, custom_property_definition_hovers_from_stylesheet,
     definition_response_from_locations, resolve_external_stylesheet,
 };
@@ -124,8 +124,6 @@ struct ColorPositionKey {
 
 type ColorKindCache = Arc<RwLock<HashMap<ColorPositionKey, svg_color::ColorKind>>>;
 
-pub(crate) type StylesheetCache =
-    Arc<StdRwLock<HashMap<String, Arc<OnceLock<Option<CachedStylesheet>>>>>>;
 const COPY_DATA_URI_COMMAND: &str = "svg.copyDataUri";
 const COPY_DATA_URI_ACTION_TITLE: &str = "Copy SVG as data URI";
 
@@ -1207,7 +1205,7 @@ impl SvgLanguageServer {
             documents: Arc::new(RwLock::new(HashMap::new())),
             parser: Arc::new(RwLock::new(parser)),
             color_kinds: Arc::new(RwLock::new(HashMap::new())),
-            stylesheet_cache: Arc::new(StdRwLock::new(HashMap::new())),
+            stylesheet_cache: StylesheetCache::default(),
             runtime_compat: Arc::new(RwLock::new(None)),
             profile_config: Arc::new(RwLock::new(ProfileConfig::default())),
             hover_settings: Arc::new(RwLock::new(HoverSettings::default())),
