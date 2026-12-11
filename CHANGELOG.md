@@ -16,6 +16,11 @@ When bumping the workspace version after a catalog refresh:
 
 ## [Unreleased]
 
+### Fixed
+
+- Build the NetBSD language server against the NetBSD 9 sysroot. The
+  language server uses Rustls with the ring provider on NetBSD.
+
 ## [0.7.0] - 2026-12-11
 
 ### Changed

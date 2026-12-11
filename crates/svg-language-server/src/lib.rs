@@ -52,6 +52,7 @@ mod folding;
 mod formatting;
 mod hover;
 mod hover_settings;
+mod http;
 mod inlay_hints;
 mod links;
 mod logging;

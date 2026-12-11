@@ -165,11 +165,7 @@ fn resolve_remote_stylesheet(cache: &StylesheetCache, url: &Url) -> Option<Cache
     let stylesheet_url = url.as_str();
     let fetched = (|| {
         const MAX_STYLESHEET_BYTES: u64 = 2 * 1024 * 1024;
-        let agent = ureq::Agent::new_with_config(
-            ureq::config::Config::builder()
-                .timeout_global(Some(Duration::from_secs(10)))
-                .build(),
-        );
+        let agent = crate::http::agent(Duration::from_secs(10));
         let mut response = agent
             .get(stylesheet_url)
             .call()

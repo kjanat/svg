@@ -26,7 +26,7 @@ required-features = ["drift-cli"]
 schemars   = { workspace = true }
 serde      = { workspace = true }
 serde_json = { workspace = true }
-ureq       = { workspace = true, optional = true }
+ureq       = { workspace = true, features = ["rustls"], optional = true }
 
 [build-dependencies]
 schemars   = { workspace = true }

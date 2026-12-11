@@ -148,11 +148,7 @@ fn w3c_versions_url(series: Series) -> String {
 /// probe failed (offline); a reachable-but-up-to-date catalog returns
 /// `Some(report)` whose [`DriftReport::is_stale`] is `false`.
 pub fn fetch_report() -> Option<DriftReport> {
-    let agent = ureq::Agent::new_with_config(
-        ureq::config::Config::builder()
-            .timeout_global(Some(Duration::from_secs(30)))
-            .build(),
-    );
+    let agent = crate::http::agent(Duration::from_secs(30));
 
     let head = svgwg_head(&agent);
     let rolling_stale = head.as_deref().is_some_and(|head| {

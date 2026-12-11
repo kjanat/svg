@@ -196,11 +196,7 @@ fn fetch_source(name: &'static str, required: &str) -> Source {
     }
 }
 fn fetch_json(url: &str) -> Option<Value> {
-    let agent = ureq::Agent::new_with_config(
-        ureq::config::Config::builder()
-            .timeout_global(Some(Duration::from_secs(30)))
-            .build(),
-    );
+    let agent = crate::http::agent(Duration::from_secs(30));
     let text = agent
         .get(url)
         .call()
