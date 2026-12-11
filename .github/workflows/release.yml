@@ -90,8 +90,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.automation.outputs.token }}
           SOURCE_SHA: ${{ needs.beepboop.outputs.source-sha }}
-        run: |
-          verified=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SOURCE_SHA}" --jq '.commit.verification.verified')
+        run: verified=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SOURCE_SHA}" --jq '.commit.verification.verified');
           test "${verified}" = true
       - uses: kjanat/beepboop/actions/publish-refs@v1
         with: { token: "${{ steps.automation.outputs.token }}" }
@@ -104,7 +103,7 @@ jobs:
 
       - name: append GitHub auto-generated notes
         uses: $/.github/actions/append-release-notes
-        with: { tag: "${{ needs.beepboop.outputs.tag }}", token: "${{ steps.automation.outputs.token }}" }
+        with: { "${{ insert }}": "${{ needs.beepboop.outputs }}" }
 
   matrix:
     name: build matrix
@@ -160,7 +159,10 @@ jobs:
         with:
           mise_env: release
           cache: false
-          install_args: ${{ case(matrix.target == 'x86_64-unknown-linux-musl', 'cargo-binstall@1.28.0 cross rust-script', 'cargo-binstall@1.28.0 cross') }}
+          install_args: >-
+            cargo-binstall
+            cross
+            ${{ matrix.target == 'x86_64-unknown-linux-musl' && 'rust-script' }}
 
       # NetBSD's Cross image lacks the libexecinfo required by Rust's std.
       - name: setup NetBSD cross toolchain
@@ -171,10 +173,9 @@ jobs:
       - name: Select release packages and check TLS dependencies
         id: cargo-packages
         shell: bash
-        env: { TARGET: "${{ matrix.target }}" }
-        run: |
-          packages=$(bash scripts/release-cargo-packages.sh "$TARGET")
-          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+        env: { "${{ insert }}": "${{ matrix }}" }
+        run: packages=$(bash scripts/release-cargo-packages.sh "${target}");
+          echo "packages=${packages}" >> "${GITHUB_OUTPUT}"
 
       - name: build and package binaries (taiki-e)
         if: contains(fromJSON('["cargo", "cross", "cargo-cross-toolchain"]'), matrix.build-tool)
@@ -183,8 +184,8 @@ jobs:
           dry-run: true
           dry-run-intended: true
           ref: refs/tags/${{ needs.beepboop.outputs.tag }}
-          bin: "${{ steps.cargo-packages.outputs.packages }}"
-          package: "${{ steps.cargo-packages.outputs.packages }}"
+          bin: ${{ steps.cargo-packages.outputs.packages }}
+          package: ${{ steps.cargo-packages.outputs.packages }}
           target: ${{ matrix.target }}
           build-tool: ${{ case(matrix.build-tool == 'cargo-cross-toolchain', 'cargo', matrix.build-tool) }}
           archive: svg-$tag-$target
@@ -200,15 +201,15 @@ jobs:
         if: matrix.build-tool == 'cross-build-std'
         shell: bash
         env:
-          TARGET: "${{ matrix.target }}"
-          RELEASE_PACKAGES: "${{ steps.cargo-packages.outputs.packages }}"
+          ${{ insert }}: ${{ matrix }}
+          ${{ insert }}: ${{ steps.cargo-packages.outputs }}
         run: |
-          IFS=, read -r -a packages <<< "$RELEASE_PACKAGES"
+          IFS=, read -r -a pkgs <<< "${packages}"
           args=()
-          for package in "${packages[@]}"; do
-            args+=(--package "$package" --bin "$package")
+          for package in "${pkgs[@]}"; do
+            args+=(--package "${package}" --bin "${package}")
           done
-          cross build --config .cargo/build-std.toml --release --locked --target "$TARGET" "${args[@]}"
+          cross build --config .cargo/build-std.toml --release --locked --target "${target}" "${args[@]}"
 
       - name: package binaries (cross-build-std)
         if: matrix.build-tool == 'cross-build-std'
@@ -247,6 +248,7 @@ jobs:
         with:
           execution-id: ${{ needs.beepboop.outputs.execution-id }}
           permission-contents: write
+
       - name: upload attested archive and checksum
         shell: bash
         env:
