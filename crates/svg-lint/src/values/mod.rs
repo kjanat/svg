@@ -143,6 +143,10 @@ fn check_attribute_value(
     profile: SpecSnapshotId,
     check_ranges: bool,
 ) -> Option<String> {
+    // In the catalog, non-ARIA booleans use HTML presence semantics.
+    if matches!(values, AttributeValues::Boolean) && !attr.starts_with("aria-") {
+        return tokens::check_html_boolean(attr, value);
+    }
     if attr == "d"
         && matches!(values, AttributeValues::CssGrammar { grammar, .. } if *grammar == D_PROPERTY_GRAMMAR)
     {

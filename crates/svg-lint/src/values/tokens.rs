@@ -17,16 +17,7 @@ use super::syntax::microsyntax::{
 /// the ARIA true/false states (and the `1` / `0` of the recommended XML
 /// Schema `boolean` mapping), and the canonical name of each HTML boolean
 /// attribute in the catalog.
-const BOOLEAN_VALUES: &[&str] = &[
-    "true",
-    "false",
-    "1",
-    "0",
-    "async",
-    "autofocus",
-    "defer",
-    "drawable",
-];
+const BOOLEAN_VALUES: &[&str] = &["true", "false", "1", "0", "async", "autofocus", "defer"];
 
 /// `Boolean`: an ARIA true/false state
 /// (<https://www.w3.org/TR/wai-aria-1.2/#valuetype_true-false>) or an HTML
@@ -43,6 +34,12 @@ pub fn check_boolean(value: &str) -> Option<String> {
     Some(format!(
         "\"{value}\" is neither \"true\" nor \"false\", nor empty or the attribute's own name"
     ))
+}
+
+/// A present HTML boolean must be empty or spell this attribute's name.
+pub(super) fn check_html_boolean(attr: &str, value: &str) -> Option<String> {
+    (!value.is_empty() && !value.eq_ignore_ascii_case(attr))
+        .then(|| format!("\"{value}\" must be empty or match the attribute name \"{attr}\""))
 }
 
 /// Whether `value` is non-empty and only ASCII whitespace.
@@ -262,7 +259,12 @@ mod tests {
         let def = svg_data::attribute(attr);
         assert!(def.is_some(), "{attr} is in the catalog");
         def.and_then(|def| {
-            super::super::invalid_reason(&def.values, value, svg_data::SpecSnapshotId::LATEST)
+            super::super::invalid_reason_for(
+                attr,
+                &def.values,
+                value,
+                svg_data::SpecSnapshotId::LATEST,
+            )
         })
     }
 
@@ -274,32 +276,22 @@ mod tests {
     // https://svgwg.org/svg2-draft/struct.html#SVGElementAutofocusAttribute
     #[test]
     fn html_boolean_attribute_is_empty_or_its_own_name() {
-        accepts(
-            check_boolean,
-            &[
-                "",
-                "async",
-                "ASYNC",
-                "defer",
-                "Defer",
-                "autofocus",
-                "AutoFocus",
-                "drawable",
-                "DRAWABLE",
-            ],
-        );
-        rejects(
-            check_boolean,
-            &[
-                "yes",
-                "no",
-                "on",
-                "off",
-                "enabled",
-                "async defer",
-                "autofocused",
-            ],
-        );
+        let check = |attr, value| {
+            super::super::invalid_reason_for(
+                attr,
+                &AttributeValues::Boolean,
+                value,
+                svg_data::SpecSnapshotId::LATEST,
+            )
+        };
+        for value in ["", "drawable", "DRAWABLE"] {
+            assert_eq!(check("drawable", value), None);
+        }
+        for value in ["false", "true", "1", "0", "async", " drawable", "drawable "] {
+            assert!(check("drawable", value).is_some(), "{value:?}");
+        }
+        assert!(check("async", "drawable").is_some());
+        assert_eq!(check("aria-busy", "false"), None);
     }
 
     // The Boolean kind is shared by every HTML boolean attribute in the
@@ -313,12 +305,26 @@ mod tests {
     fn every_catalog_boolean_attribute_accepts_its_own_name() {
         let mut seen = 0;
         for def in svg_data::attributes() {
-            if !def.name.starts_with("aria-")
-                && value_spaces(def).any(|values| matches!(values, AttributeValues::Boolean))
+            if def.name.starts_with("aria-") {
+                continue;
+            }
+            for values in
+                value_spaces(def).filter(|values| matches!(values, AttributeValues::Boolean))
             {
                 seen += 1;
-                let upper = def.name.to_ascii_uppercase();
-                accepts(check_boolean, &[def.name, &upper]);
+                for value in ["", def.name, &def.name.to_ascii_uppercase()] {
+                    assert_eq!(
+                        super::super::invalid_reason_for(
+                            def.name,
+                            values,
+                            value,
+                            svg_data::SpecSnapshotId::LATEST,
+                        ),
+                        None,
+                        "{}={value:?}",
+                        def.name,
+                    );
+                }
             }
         }
         assert!(seen > 0, "the catalog has boolean attributes");
