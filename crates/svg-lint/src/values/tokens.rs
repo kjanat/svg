@@ -17,7 +17,7 @@ use super::syntax::microsyntax::{
 /// the ARIA true/false states (and the `1` / `0` of the recommended XML
 /// Schema `boolean` mapping), and the canonical name of each HTML boolean
 /// attribute in the catalog.
-const BOOLEAN_VALUES: &[&str] = &["true", "false", "1", "0", "async", "autofocus", "defer"];
+const BOOLEAN_VALUES: &[&str] = &["true", "false", "1", "0", "async", "autofocus", "defer", "drawable"];
 
 /// `Boolean`: an ARIA true/false state
 /// (<https://www.w3.org/TR/wai-aria-1.2/#valuetype_true-false>) or an HTML
@@ -275,6 +275,8 @@ mod tests {
                 "Defer",
                 "autofocus",
                 "AutoFocus",
+                "drawable",
+                "DRAWABLE",
             ],
         );
         rejects(
