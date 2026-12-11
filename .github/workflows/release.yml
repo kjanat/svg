@@ -2,16 +2,18 @@
 #
 #   verify ────────────────── cargo clippy + cargo test
 #     ├─ create-release ───── draft GH release + notes
-#     │    └─ build-and-upload ─ per-target build matrix (needs: matrix);
+#     │    └─ build-and-upload ─ per-target build matrix (needs: matrix)
 #     │                          actions/package-asset|verify-asset
 #     └─ matrix ───────────── actions/release-matrix from distribution/npm/targets.json
 #   build-dist (needs: build-and-upload)
-#     └─ actions/download-archives → build-packages.ts;
-#        artifact `dist` (tarred: keeps exec bits)
-#   runtime-smoke (needs: build-dist) ── required native/Alpine artifact checks
+#     └─ actions/download-archives → build-packages.ts
+#        artifact `dist` (tarball)
+#   runtime-smoke   (needs: build-dist)    ── required native/Alpine artifact checks
 #   publish-release (needs: runtime-smoke) ── draft → published
-#     └─ call-npm-release ──→ npm-release.yml: setup → runtime-smoke
-#                              → per-package publish matrix → facades (actions/npm-publish)
+#     └─ call-npm-release ──→ npm-release.yml: setup
+#                              → runtime-smoke
+#                              → per-package publish matrix
+#                              → facades (actions/npm-publish)
 ---
 name: release
 run-name: ${{ inputs.beepboop_title || github.workflow }}
@@ -31,7 +33,9 @@ jobs:
     name: versions
     permissions: { contents: read }
     uses: $/.github/workflows/version-check.yml
-    with: { ref: "${{ needs.beepboop.outputs.source-sha }}", expected-version: "${{ needs.beepboop.outputs.version }}" }
+    with:
+      ref: ${{ needs.beepboop.outputs.source-sha }}
+      expected-version: ${{ needs.beepboop.outputs.version }}
 
   verify:
     needs: beepboop
@@ -90,21 +94,20 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.automation.outputs.token }}
           SOURCE_SHA: ${{ needs.beepboop.outputs.source-sha }}
-        run: |
-          verified=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SOURCE_SHA}" --jq '.commit.verification.verified')
+        run: verified=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SOURCE_SHA}" --jq '.commit.verification.verified');
           test "${verified}" = true
+
       - uses: kjanat/beepboop/actions/publish-refs@v1
         with: { token: "${{ steps.automation.outputs.token }}" }
         env:
           BEEPBOOP_EXECUTION_ID: ${{ needs.beepboop.outputs.execution-id }}
-          GIT_AUTHOR_NAME: ${{ fromJSON(steps.automation.outputs.gitId).GIT_AUTHOR_NAME }}
-          GIT_AUTHOR_EMAIL: ${{ fromJSON(steps.automation.outputs.gitId).GIT_AUTHOR_EMAIL }}
-          GIT_COMMITTER_NAME: ${{ fromJSON(steps.automation.outputs.gitId).GIT_COMMITTER_NAME }}
-          GIT_COMMITTER_EMAIL: ${{ fromJSON(steps.automation.outputs.gitId).GIT_COMMITTER_EMAIL }}
+          ${{ insert }}: ${{ fromJSON(steps.automation.outputs.git-identity || '{}') }}
 
       - name: append GitHub auto-generated notes
         uses: $/.github/actions/append-release-notes
-        with: { tag: "${{ needs.beepboop.outputs.tag }}", token: "${{ steps.automation.outputs.token }}" }
+        with:
+          ${{ insert }}: ${{ steps.automation.outputs }}
+          ${{ insert }}: ${{ needs.beepboop.outputs }}
 
   matrix:
     name: build matrix
@@ -116,7 +119,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.beepboop.outputs.source-sha }}
-          sparse-checkout: ".github/actions\ndistribution/npm/targets.json"
+          sparse-checkout: |
+            .github/actions
+            distribution/npm/targets.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -160,7 +165,10 @@ jobs:
         with:
           mise_env: release
           cache: false
-          install_args: ${{ case(matrix.target == 'x86_64-unknown-linux-musl', 'cargo-binstall@1.28.0 cross rust-script', 'cargo-binstall@1.28.0 cross') }}
+          install_args: >-
+            cargo-binstall
+            cross
+            ${{ case(matrix.target == 'x86_64-unknown-linux-musl', 'rust-script', '') }}
 
       # NetBSD's Cross image lacks the libexecinfo required by Rust's std.
       - name: setup NetBSD cross toolchain
@@ -197,8 +205,8 @@ jobs:
         if: matrix.build-tool == 'cross-build-std'
         shell: bash
         env:
-          target: ${{ matrix.target }}
-          packages: ${{ steps.cargo-packages.outputs.packages }}
+          ${{ insert }}: ${{ matrix }}
+          ${{ insert }}: ${{ steps.cargo-packages.outputs }}
         run: |
           IFS=, read -r -a pkgs <<< "${packages}"
           args=()
@@ -244,13 +252,16 @@ jobs:
         with:
           execution-id: ${{ needs.beepboop.outputs.execution-id }}
           permission-contents: write
+
       - name: upload attested archive and checksum
         shell: bash
         env:
           GH_TOKEN: ${{ steps.automation.outputs.token }}
-          release_tag: ${{ needs.beepboop.outputs.tag }}
           basename: ${{ format('svg-{0}-{1}', needs.beepboop.outputs.tag, matrix.target) }}
-        run: gh release upload "${release_tag}" "${basename}.tar.gz" "${basename}.sha256" --clobber
+        run: gh release upload '${{ needs.beepboop.outputs.tag }}'
+          "${basename}.tar.gz"
+          "${basename}.sha256"
+          --clobber
 
       - name: verify asset uploaded
         uses: $/.github/actions/verify-asset
@@ -272,6 +283,7 @@ jobs:
         with:
           execution-id: ${{ needs.beepboop.outputs.execution-id }}
           permission-contents: write
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: "${{ needs.beepboop.outputs.source-sha }}", persist-credentials: false }
 
@@ -284,7 +296,9 @@ jobs:
 
       - name: download and verify release archives
         uses: $/.github/actions/download-archives
-        with: { tag: "${{ needs.beepboop.outputs.tag }}", token: "${{ steps.automation.outputs.token }}" }
+        with: 
+          ${{ insert }}: ${{ steps.automation.outputs }}
+          ${{ insert }}: ${{ needs.beepboop.outputs }}
 
       - name: build npm packages
         run: node distribution/npm/scripts/build-packages.ts --version "${RELEASE_TAG#v}"
@@ -331,11 +345,16 @@ jobs:
     needs: [publish-release, beepboop]
     permissions: { contents: read, id-token: write, actions: read }
     uses: $/.github/workflows/npm-release.yml
-    with: { tag: "${{ needs.beepboop.outputs.tag }}", run-id: "${{ github.run_id }}", beepboop-execution-id: "${{ needs.beepboop.outputs.execution-id }}" }
+    with:
+      tag: ${{ needs.beepboop.outputs.tag }}
+      run-id: ${{ github.run_id }}
+      beepboop-execution-id: ${{ needs.beepboop.outputs.execution-id }}
 
   call-crates-release:
     name: crates publish
     needs: [publish-release, beepboop]
     permissions: { contents: read, id-token: write }
     uses: $/.github/workflows/crates-release.yml
-    with: { tag: "${{ needs.beepboop.outputs.tag }}", beepboop-execution-id: "${{ needs.beepboop.outputs.execution-id }}" }
+    with:
+      tag: ${{ needs.beepboop.outputs.tag }}
+      beepboop-execution-id: ${{ needs.beepboop.outputs.execution-id }}
