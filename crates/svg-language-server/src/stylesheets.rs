@@ -1,14 +1,13 @@
 use std::{
-    fs,
+    collections::HashMap,
+    fs, io,
     io::Read as _,
-    sync::{Arc, OnceLock},
-    time::Duration,
+    sync::{Arc, Mutex, OnceLock},
+    time::{Duration, Instant},
 };
 
 use tower_lsp_server::ls_types::{GotoDefinitionResponse, Location, Uri};
 use url::Url;
-
-use crate::StylesheetCache;
 
 #[derive(Clone)]
 pub struct CachedStylesheet {
@@ -129,42 +128,91 @@ pub fn resolve_file_stylesheet(url: &Url) -> Option<CachedStylesheet> {
     Some(parse_stylesheet(uri, source))
 }
 
-fn resolve_remote_stylesheet(cache: &StylesheetCache, url: &Url) -> Option<CachedStylesheet> {
-    let key = url.as_str().to_owned();
+const MAX_STYLESHEET_BYTES: usize = 2 * 1024 * 1024;
+const MAX_REMOTE_STYLESHEETS: usize = 32;
+const REMOTE_STYLESHEET_TTL: Duration = Duration::from_mins(5);
 
-    let cell = match cache.read() {
-        Ok(guard) => guard.get(&key).cloned(),
-        Err(err) => {
-            tracing::error!(error = %err, "stylesheet cache lock poisoned");
-            return None;
+struct CachedRemote {
+    stylesheet: CachedStylesheet,
+    expires_at: Instant,
+}
+
+type RemoteFetch = Arc<OnceLock<Option<CachedRemote>>>;
+
+#[derive(Clone, Default)]
+pub struct StylesheetCache(Arc<Mutex<HashMap<String, RemoteFetch>>>);
+
+impl StylesheetCache {
+    fn slot(&self, key: &str, now: Instant) -> Option<RemoteFetch> {
+        let mut entries = self.0.lock().ok()?;
+        // A missing result means a fetch is still in flight.
+        entries.retain(|_, entry| {
+            entry.get().is_none_or(|result| {
+                result
+                    .as_ref()
+                    .is_some_and(|cached| cached.expires_at > now)
+            })
+        });
+        if let Some(entry) = entries.get(key) {
+            return Some(Arc::clone(entry));
         }
-    };
-
-    let cell = if let Some(existing) = cell {
-        existing
-    } else {
-        let mut guard = match cache.write() {
-            Ok(guard) => guard,
-            Err(err) => {
-                tracing::error!(error = %err, "stylesheet cache lock poisoned");
-                return None;
-            }
-        };
-        guard
-            .entry(key)
-            .or_insert_with(|| Arc::new(OnceLock::new()))
-            .clone()
-    };
-
-    // Return cached value if already resolved.
-    if let Some(cached) = cell.get() {
-        return cached.clone();
+        if entries.len() == MAX_REMOTE_STYLESHEETS {
+            let oldest = entries
+                .iter()
+                .filter_map(|(key, entry)| Some((key, entry.get()?.as_ref()?.expires_at)))
+                .min_by_key(|(_, expiry)| *expiry)?
+                .0
+                .clone();
+            entries.remove(&oldest);
+        }
+        let entry = Arc::new(OnceLock::new());
+        entries.insert(key.to_owned(), Arc::clone(&entry));
+        drop(entries);
+        Some(entry)
     }
 
-    // Fetch outside get_or_init so transient failures don't poison the cache.
+    fn get_or_fetch(
+        &self,
+        key: &str,
+        fetch: impl FnOnce() -> Option<CachedStylesheet>,
+    ) -> Option<CachedStylesheet> {
+        let slot = self.slot(key, Instant::now())?;
+        if let Some(cached) = slot.get_or_init(|| {
+            fetch().map(|stylesheet| CachedRemote {
+                stylesheet,
+                expires_at: Instant::now() + REMOTE_STYLESHEET_TTL,
+            })
+        }) {
+            return Some(cached.stylesheet.clone());
+        }
+        if let Ok(mut entries) = self.0.lock()
+            && entries
+                .get(key)
+                .is_some_and(|current| Arc::ptr_eq(current, &slot))
+        {
+            entries.remove(key);
+        }
+        None
+    }
+}
+
+fn read_remote_stylesheet_body(reader: impl io::Read) -> io::Result<String> {
+    let mut bytes = Vec::new();
+    reader
+        .take(MAX_STYLESHEET_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > MAX_STYLESHEET_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "stylesheet exceeds 2 MiB",
+        ));
+    }
+    String::from_utf8(bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
+}
+
+fn resolve_remote_stylesheet(cache: &StylesheetCache, url: &Url) -> Option<CachedStylesheet> {
     let stylesheet_url = url.as_str();
-    let fetched = (|| {
-        const MAX_STYLESHEET_BYTES: u64 = 2 * 1024 * 1024;
+    cache.get_or_fetch(stylesheet_url, || {
         let agent = crate::http::agent(Duration::from_secs(10));
         let mut response = agent
             .get(stylesheet_url)
@@ -173,24 +221,12 @@ fn resolve_remote_stylesheet(cache: &StylesheetCache, url: &Url) -> Option<Cache
                 |err| tracing::warn!(url = stylesheet_url, error = %err, "stylesheet fetch failed"),
             )
             .ok()?;
-        let mut source = String::new();
-        response
-            .body_mut()
-            .as_reader()
-            .take(MAX_STYLESHEET_BYTES)
-            .read_to_string(&mut source)
+        let source = read_remote_stylesheet_body(response.body_mut().as_reader())
             .map_err(|err| tracing::warn!(url = stylesheet_url, error = %err, "failed to read stylesheet body"))
             .ok()?;
         let uri = stylesheet_url.parse().ok()?;
         Some(parse_stylesheet(uri, source))
-    })();
-
-    if let Some(stylesheet) = fetched {
-        let _ = cell.set(Some(stylesheet.clone()));
-        return Some(stylesheet);
-    }
-
-    None
+    })
 }
 
 pub fn resolve_external_stylesheet(
@@ -211,6 +247,105 @@ mod tests {
     use super::*;
 
     type TestResult = std::result::Result<(), Box<dyn std::error::Error>>;
+
+    #[test]
+    fn stylesheet_body_rejects_bodies_above_the_limit() -> TestResult {
+        let bytes = vec![b'a'; MAX_STYLESHEET_BYTES + 1];
+        assert_eq!(
+            read_remote_stylesheet_body(&bytes[..MAX_STYLESHEET_BYTES])?.len(),
+            MAX_STYLESHEET_BYTES
+        );
+        assert!(matches!(
+            read_remote_stylesheet_body(bytes.as_slice()),
+            Err(error) if error.kind() == io::ErrorKind::InvalidData
+        ));
+        Ok(())
+    }
+
+    fn remote_sheet() -> Option<CachedStylesheet> {
+        let uri = "https://example.com/style.css".parse().ok()?;
+        Some(parse_stylesheet(uri, ".example {}".to_owned()))
+    }
+
+    #[test]
+    fn cache_drops_failed_fetches_and_expires_successful_ones() -> TestResult {
+        let cache = StylesheetCache::default();
+        assert!(cache.get_or_fetch("style.css", || None).is_none());
+        assert!(cache.0.lock().map_err(|_| "cache poisoned")?.is_empty());
+        assert!(cache.get_or_fetch("style.css", remote_sheet).is_some());
+        assert!(
+            cache
+                .get_or_fetch("style.css", || panic!("cache miss"))
+                .is_some()
+        );
+
+        let entry = cache
+            .slot("style.css", Instant::now() + REMOTE_STYLESHEET_TTL)
+            .ok_or("expired entry can be replaced")?;
+        assert!(entry.get().is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn concurrent_cache_misses_share_one_fetch() -> TestResult {
+        let cache = StylesheetCache::default();
+        std::thread::scope(|scope| -> TestResult {
+            let (started, wait_for_start) = std::sync::mpsc::channel();
+            let (finish, wait_to_finish) = std::sync::mpsc::channel();
+            let fetch = scope.spawn(|| {
+                cache.get_or_fetch("style.css", move || {
+                    started.send(()).ok()?;
+                    wait_to_finish.recv_timeout(Duration::from_secs(5)).ok()?;
+                    remote_sheet()
+                })
+            });
+            wait_for_start.recv_timeout(Duration::from_secs(5))?;
+            let slot = cache
+                .slot("style.css", Instant::now())
+                .ok_or("in-flight slot")?;
+            let waiter =
+                scope.spawn(|| cache.get_or_fetch("style.css", || panic!("duplicate fetch")));
+            // The map, this test, and both requests hold the same slot.
+            let deadline = Instant::now() + Duration::from_secs(3);
+            while Arc::strong_count(&slot) < 4 && Instant::now() < deadline {
+                std::thread::yield_now();
+            }
+            let shared = Arc::strong_count(&slot) == 4;
+            finish.send(())?;
+            assert!(fetch.join().map_err(|_| "fetch panicked")?.is_some());
+            assert!(waiter.join().map_err(|_| "waiter panicked")?.is_some());
+            assert!(shared);
+            Ok(())
+        })
+    }
+
+    #[test]
+    fn cache_shares_in_flight_slots_and_bounds_capacity() -> TestResult {
+        let cache = StylesheetCache::default();
+        let now = Instant::now();
+        let first = cache.slot("style.css", now).ok_or("first slot")?;
+        let second = cache.slot("style.css", now).ok_or("second slot")?;
+        assert!(Arc::ptr_eq(&first, &second));
+
+        for index in 1..MAX_REMOTE_STYLESHEETS {
+            assert!(cache.slot(&format!("{index}.css"), now).is_some());
+        }
+        assert!(cache.slot("overflow.css", now).is_none());
+        assert!(
+            first
+                .set(Some(CachedRemote {
+                    stylesheet: remote_sheet().ok_or("fixture")?,
+                    expires_at: now + REMOTE_STYLESHEET_TTL,
+                }))
+                .is_ok()
+        );
+        assert!(cache.slot("overflow.css", now).is_some());
+        assert_eq!(
+            cache.0.lock().map_err(|_| "cache poisoned")?.len(),
+            MAX_REMOTE_STYLESHEETS
+        );
+        Ok(())
+    }
 
     #[test]
     fn resolve_stylesheet_url_handles_relative_file_href() -> TestResult {
