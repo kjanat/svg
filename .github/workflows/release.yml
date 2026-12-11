@@ -168,6 +168,14 @@ jobs:
         uses: taiki-e/setup-cross-toolchain-action@0375eb1d01bea430aa3202965839a7092960a23b # v1.43.1
         with: { target: "${{ matrix.target }}" }
 
+      - name: Select release packages and check NetBSD TLS dependencies
+        id: cargo-packages
+        if: contains(fromJSON('["cargo", "cross", "cargo-cross-toolchain"]'), matrix.build-tool)
+        env: { TARGET: "${{ matrix.target }}" }
+        run: |
+          packages=$(bash scripts/release-cargo-packages.sh "$TARGET")
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
       - name: build and package binaries (taiki-e)
         if: contains(fromJSON('["cargo", "cross", "cargo-cross-toolchain"]'), matrix.build-tool)
         uses: taiki-e/upload-rust-binary-action@f0d45ae91ee7b8ee928de7a9d04d893a08bcbec6 # v1
@@ -176,7 +184,7 @@ jobs:
           dry-run-intended: true
           ref: refs/tags/${{ needs.beepboop.outputs.tag }}
           bin: "svg-language-server,svg-lint,svg-format"
-          package: "svg-language-server,svg-lint,svg-format"
+          package: "${{ steps.cargo-packages.outputs.packages }}"
           target: ${{ matrix.target }}
           build-tool: ${{ case(matrix.build-tool == 'cargo-cross-toolchain', 'cargo', matrix.build-tool) }}
           archive: svg-$tag-$target

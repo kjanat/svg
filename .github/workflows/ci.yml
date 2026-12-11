@@ -22,6 +22,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with: { tool: rust+clippy }
       - uses: Swatinem/rust-cache@v2
+      - name: Check NetBSD release TLS dependencies
+        run: bash scripts/release-cargo-packages.sh x86_64-unknown-netbsd
       - name: Clippy (warnings are errors)
         run: cargo clippy --workspace --all-targets --all-features -- -D clippy::all -D warnings
       - name: Test
