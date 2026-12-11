@@ -24156,6 +24156,148 @@
       }
     },
     {
+      "name": "drawable",
+      "spec_url": null,
+      "experimental": true,
+      "standard_track": false,
+      "animation": "not_animatable",
+      "presentation_attribute": null,
+      "browser_support": {
+        "chrome": [
+          {
+            "version_added": "157",
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "chrome_android": [
+          {
+            "version_added": "157",
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "edge": [
+          {
+            "version_added": "157",
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "firefox": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "firefox_android": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "ie": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "oculus": [
+          {
+            "version_added": "157.0",
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "opera": [
+          {
+            "version_added": "140",
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "opera_android": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "safari": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "safari_ios": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "samsunginternet_android": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "webview_android": [
+          {
+            "version_added": "157",
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ],
+        "webview_ios": [
+          {
+            "version_added": false,
+            "flags": [],
+            "impl_url": [],
+            "partial_implementation": false,
+            "notes": []
+          }
+        ]
+      },
+      "values": {
+        "kind": "boolean"
+      },
+      "applicability": {
+        "kind": "global"
+      }
+    },
+    {
       "name": "dur",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/dur",
       "spec_url": "https://w3c.github.io/svgwg/specs/animations/#DurAttribute",
@@ -31764,7 +31906,7 @@
         ],
         "oculus": [
           {
-            "version_added": false,
+            "version_added": "150.1",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -31915,7 +32057,7 @@
         ],
         "oculus": [
           {
-            "version_added": false,
+            "version_added": "150.1",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -48627,28 +48769,8 @@
         {
           "element": "feConvolveMatrix",
           "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/kernelUnitLength",
+          "deprecated": true,
           "standard_track": true,
-          "baseline": {
-            "support": {
-              "chrome": "6",
-              "chrome_android": "18",
-              "edge": "79",
-              "firefox": "3",
-              "firefox_android": "4",
-              "safari": "6",
-              "safari_ios": "6"
-            },
-            "status": "widely",
-            "raw_status": "\"high\"",
-            "low_date": {
-              "raw": "2020-01-15",
-              "date": "2020-01-15"
-            },
-            "high_date": {
-              "raw": "2022-07-15",
-              "date": "2022-07-15"
-            }
-          },
           "browser_support": {
             "chrome": [
               {
@@ -48781,28 +48903,8 @@
         {
           "element": "feDiffuseLighting",
           "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/kernelUnitLength",
+          "deprecated": true,
           "standard_track": true,
-          "baseline": {
-            "support": {
-              "chrome": "5",
-              "chrome_android": "18",
-              "edge": "79",
-              "firefox": "3",
-              "firefox_android": "4",
-              "safari": "6",
-              "safari_ios": "6"
-            },
-            "status": "widely",
-            "raw_status": "\"high\"",
-            "low_date": {
-              "raw": "2020-01-15",
-              "date": "2020-01-15"
-            },
-            "high_date": {
-              "raw": "2022-07-15",
-              "date": "2022-07-15"
-            }
-          },
           "browser_support": {
             "chrome": [
               {
@@ -67442,7 +67544,7 @@
       "presentation_attribute": null,
       "values": {
         "kind": "css_grammar",
-        "grammar": "static | relative | absolute | sticky | fixed | <running()>",
+        "grammar": "static | relative | absolute | sticky | fixed | spatial-absolute | <running()>",
         "graph": {
           "root": 0,
           "nodes": [
@@ -67502,6 +67604,16 @@
             },
             {
               "id": 11,
+              "kind": "keyword",
+              "text": "spatial-absolute"
+            },
+            {
+              "id": 12,
+              "kind": "operator",
+              "text": "|"
+            },
+            {
+              "id": 13,
               "kind": "type",
               "text": "<running()>"
             }
@@ -67610,6 +67722,26 @@
             {
               "from": 10,
               "to": 11,
+              "kind": "next"
+            },
+            {
+              "from": 0,
+              "to": 12,
+              "kind": "contains"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "kind": "next"
+            },
+            {
+              "from": 0,
+              "to": 13,
+              "kind": "contains"
+            },
+            {
+              "from": 12,
+              "to": 13,
               "kind": "next"
             }
           ]
@@ -71525,6 +71657,14 @@
         {
           "element": "feImage",
           "standard_track": false,
+          "baseline": {
+            "support": {
+              "firefox": "161",
+              "firefox_android": "161"
+            },
+            "status": "limited",
+            "raw_status": "false"
+          },
           "browser_support": {
             "chrome": [
               {
@@ -71657,6 +71797,17 @@
         {
           "element": "image",
           "standard_track": true,
+          "baseline": {
+            "support": {
+              "chrome": "113",
+              "chrome_android": "113",
+              "edge": "113",
+              "firefox": "161",
+              "firefox_android": "161"
+            },
+            "status": "limited",
+            "raw_status": "false"
+          },
           "browser_support": {
             "chrome": [
               {
@@ -71790,6 +71941,14 @@
           "element": "script",
           "experimental": true,
           "standard_track": true,
+          "baseline": {
+            "support": {
+              "firefox": "161",
+              "firefox_android": "161"
+            },
+            "status": "limited",
+            "raw_status": "false"
+          },
           "browser_support": {
             "chrome": [
               {

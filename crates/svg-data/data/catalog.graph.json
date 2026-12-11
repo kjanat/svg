@@ -607,6 +607,11 @@
       "name": "download"
     },
     {
+      "id": "attribute:drawable",
+      "kind": "attribute",
+      "name": "drawable"
+    },
+    {
       "id": "attribute:dur",
       "kind": "attribute",
       "name": "dur"
@@ -4785,6 +4790,11 @@
       "id": "value:download",
       "kind": "value_grammar",
       "name": "download (suggested_file_name)"
+    },
+    {
+      "id": "value:drawable",
+      "kind": "value_grammar",
+      "name": "drawable (boolean)"
     },
     {
       "id": "value:dur",
@@ -17196,6 +17206,326 @@
     {
       "from": "attribute:download",
       "to": "value:download",
+      "kind": "has_value_grammar"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:a",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:animate",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:animateMotion",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:animateTransform",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:circle",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:clipPath",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:defs",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:desc",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:ellipse",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feBlend",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feColorMatrix",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feComponentTransfer",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feComposite",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feConvolveMatrix",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feDiffuseLighting",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feDisplacementMap",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feDistantLight",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feDropShadow",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feFlood",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feFuncA",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feFuncB",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feFuncG",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feFuncR",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feGaussianBlur",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feImage",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feMerge",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feMergeNode",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feMorphology",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feOffset",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:fePointLight",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feSpecularLighting",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feSpotLight",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feTile",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:feTurbulence",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:filter",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:foreignObject",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:g",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:image",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:line",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:linearGradient",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:marker",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:mask",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:metadata",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:mpath",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:path",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:pattern",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:polygon",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:polyline",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:radialGradient",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:rect",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:script",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:set",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:stop",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:style",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:svg",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:switch",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:symbol",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:text",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:textPath",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:title",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:tspan",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:use",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "element:view",
+      "kind": "applies_to"
+    },
+    {
+      "from": "attribute:drawable",
+      "to": "value:drawable",
       "kind": "has_value_grammar"
     },
     {
