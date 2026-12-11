@@ -19,5 +19,7 @@ jobs:
           - run: rustup toolchain install nightly
           - uses: kjanat/setup-zig@v3
           - uses: kjanat/mise-action@v6
+            with:
+              install_args: just
       - uses: kjanat/actions@fmt
       - uses: autofix-ci/action@v1
