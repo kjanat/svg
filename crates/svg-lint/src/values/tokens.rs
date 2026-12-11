@@ -249,6 +249,10 @@ mod tests {
         })
     }
 
+    // HTML: "If the attribute is present, its value must either be the empty
+    // string or a value that is an ASCII case-insensitive match for the
+    // attribute's canonical name, with no leading or trailing whitespace."
+    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attributes
     #[test]
     fn html_booleans_only_accept_empty_or_their_own_name() {
         let catalog_names = svg_data::attributes()
@@ -273,7 +277,7 @@ mod tests {
                 assert_eq!(check(value), None, "{name}={value:?}");
             }
             let other = if name == "async" { "defer" } else { "async" };
-            for value in ["false", other, &format!(" {name}")] {
+            for value in ["true", "false", other, &format!(" {name}"), &format!("{name} ")] {
                 assert!(check(value).is_some(), "{name}={value:?}");
             }
         }

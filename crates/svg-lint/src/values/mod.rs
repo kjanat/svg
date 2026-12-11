@@ -49,7 +49,6 @@ pub fn invalid_reason(
         AttributeValues::Length => length::check_length(value),
         AttributeValues::Url => reference::check_url(value),
         AttributeValues::Iri => reference::check_iri(value),
-        AttributeValues::Boolean => None,
         AttributeValues::TokenList => tokens::check_token_list(value),
         AttributeValues::CommaTokenList => tokens::check_comma_token_list(value),
         AttributeValues::UrlTokenList => tokens::check_url_token_list(value),
@@ -74,7 +73,7 @@ pub fn invalid_reason(
             graph,
             css_grammar::UnitlessScope::for_profile(profile),
         ),
-        AttributeValues::FreeText | AttributeValues::Unresolved => None,
+        AttributeValues::Boolean | AttributeValues::FreeText | AttributeValues::Unresolved => None,
     }
 }
 
