@@ -3,9 +3,6 @@
 //! Each check returns `None` for a valid value and `Some(reason)` for an
 //! invalid one. Constructs a check does not model must be accepted, never
 //! reported: a false positive on valid SVG is worse than a missed error.
-//!
-//! A check sees only the value, not the attribute it belongs to, so each one
-//! accepts the union of what its kind's attributes allow.
 
 use super::reference::{url_parse_failure, url_scheme};
 use super::syntax::microsyntax::{
@@ -13,27 +10,17 @@ use super::syntax::microsyntax::{
     split_on_ascii_whitespace, strip_ascii_whitespace,
 };
 
-/// The values a `Boolean` attribute can have besides the empty string:
-/// the ARIA true/false states (and the `1` / `0` of the recommended XML
-/// Schema `boolean` mapping), and the canonical name of each HTML boolean
-/// attribute in the catalog.
-const BOOLEAN_VALUES: &[&str] = &["true", "false", "1", "0", "async", "autofocus", "defer"];
-
-/// `Boolean`: an ARIA true/false state
-/// (<https://www.w3.org/TR/wai-aria-1.2/#valuetype_true-false>) or an HTML
-/// boolean attribute
-/// (<https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attribute>).
-///
-/// The union of the two is accepted, ASCII case-insensitively and with
-/// surrounding whitespace (the XML Schema `boolean` mapping collapses it).
-pub fn check_boolean(value: &str) -> Option<String> {
+/// ARIA true/false state, including the XML Schema boolean spellings.
+pub(super) fn check_aria_boolean(value: &str) -> Option<String> {
     let value = strip_ascii_whitespace(value);
-    if value.is_empty() || find_ascii_case_insensitive(value, BOOLEAN_VALUES).is_some() {
-        return None;
-    }
-    Some(format!(
-        "\"{value}\" is neither \"true\" nor \"false\", nor empty or the attribute's own name"
-    ))
+    let valid = find_ascii_case_insensitive(value, &["", "true", "false", "1", "0"]).is_some();
+    (!valid).then(|| format!(r#""{value}" must be true, false, 1, 0, or empty"#))
+}
+
+/// A present HTML boolean must be empty or spell this attribute's name.
+pub(super) fn check_html_boolean(attr: &str, value: &str) -> Option<String> {
+    (!value.is_empty() && !value.eq_ignore_ascii_case(attr))
+        .then(|| format!("\"{value}\" must be empty or match the attribute name \"{attr}\""))
 }
 
 /// Whether `value` is non-empty and only ASCII whitespace.
@@ -253,64 +240,53 @@ mod tests {
         let def = svg_data::attribute(attr);
         assert!(def.is_some(), "{attr} is in the catalog");
         def.and_then(|def| {
-            super::super::invalid_reason(&def.values, value, svg_data::SpecSnapshotId::LATEST)
+            super::super::invalid_reason_for(
+                attr,
+                &def.values,
+                value,
+                svg_data::SpecSnapshotId::LATEST,
+            )
         })
     }
 
-    // Claim: "If the attribute is present, its value must either be the empty
+    // HTML: "If the attribute is present, its value must either be the empty
     // string or a value that is an ASCII case-insensitive match for the
     // attribute's canonical name, with no leading or trailing whitespace."
-    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attribute
-    // Claim (autofocus, Value column): "boolean attribute [HTML]"
-    // https://svgwg.org/svg2-draft/struct.html#SVGElementAutofocusAttribute
+    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attributes
     #[test]
-    fn html_boolean_attribute_is_empty_or_its_own_name() {
-        accepts(
-            check_boolean,
-            &[
-                "",
-                "async",
-                "ASYNC",
-                "defer",
-                "Defer",
-                "autofocus",
-                "AutoFocus",
-            ],
-        );
-        rejects(
-            check_boolean,
-            &[
-                "yes",
-                "no",
-                "on",
-                "off",
-                "enabled",
-                "async defer",
-                "autofocused",
-            ],
-        );
-    }
+    fn html_booleans_only_accept_empty_or_their_own_name() {
+        let catalog_names = svg_data::attributes()
+            .iter()
+            .filter(|def| !def.name.starts_with("aria-"))
+            .filter(|def| {
+                value_spaces(def).any(|values| matches!(values, AttributeValues::Boolean))
+            })
+            .map(|def| def.name);
 
-    // The Boolean kind is shared by every HTML boolean attribute in the
-    // catalog (every Boolean attribute that is not an ARIA true/false state),
-    // so the canonical name of each one must be accepted.
-    // Claim: "If the attribute is present, its value must either be the empty
-    // string or a value that is an ASCII case-insensitive match for the
-    // attribute's canonical name, with no leading or trailing whitespace."
-    // https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attribute
-    #[test]
-    fn every_catalog_boolean_attribute_accepts_its_own_name() {
-        let mut seen = 0;
-        for def in svg_data::attributes() {
-            if !def.name.starts_with("aria-")
-                && value_spaces(def).any(|values| matches!(values, AttributeValues::Boolean))
-            {
-                seen += 1;
-                let upper = def.name.to_ascii_uppercase();
-                accepts(check_boolean, &[def.name, &upper]);
+        // Also cover the experimental attribute before the refreshed catalog lands.
+        for name in catalog_names.chain(["drawable"]) {
+            let check = |value: &str| {
+                super::super::invalid_reason_for(
+                    name,
+                    &AttributeValues::Boolean,
+                    value,
+                    svg_data::SpecSnapshotId::LATEST,
+                )
+            };
+            for value in ["", name, &name.to_ascii_uppercase()] {
+                assert_eq!(check(value), None, "{name}={value:?}");
+            }
+            let other = if name == "async" { "defer" } else { "async" };
+            for value in [
+                "true",
+                "false",
+                other,
+                &format!(" {name}"),
+                &format!("{name} "),
+            ] {
+                assert!(check(value).is_some(), "{name}={value:?}");
             }
         }
-        assert!(seen > 0, "the catalog has boolean attributes");
     }
 
     // Claim (ARIA value type true/false): "Value representing either true or
@@ -323,7 +299,7 @@ mod tests {
     #[test]
     fn aria_true_false_state() {
         accepts(
-            check_boolean,
+            check_aria_boolean,
             &[
                 "true",
                 "false",
@@ -336,10 +312,11 @@ mod tests {
             ],
         );
         rejects(
-            check_boolean,
+            check_aria_boolean,
             &[
                 "mixed",
                 "undefined",
+                "async",
                 "yes",
                 "truthy",
                 "true false",
@@ -354,7 +331,7 @@ mod tests {
     // https://www.w3.org/TR/wai-aria-1.2/#state_property_processing
     #[test]
     fn aria_zero_length_string_is_allowed() {
-        accepts(check_boolean, &[""]);
+        accepts(check_aria_boolean, &[""]);
         accepts(check_id, &[""]);
         accepts(check_id_list, &[""]);
     }
