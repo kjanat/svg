@@ -30,7 +30,8 @@ use std::borrow::Cow;
 use svg_data::{AttributeApplicability, AttributeDef, AttributeValues, SpecSnapshotId};
 
 /// Why `value` is invalid for `values` under `profile`, or `None` when it is
-/// valid or its value space has no check.
+/// valid or its value space has no check. Use [`invalid_reason_for`] for
+/// booleans: their syntax depends on the attribute name.
 pub fn invalid_reason(
     values: &AttributeValues,
     value: &str,
@@ -48,7 +49,7 @@ pub fn invalid_reason(
         AttributeValues::Length => length::check_length(value),
         AttributeValues::Url => reference::check_url(value),
         AttributeValues::Iri => reference::check_iri(value),
-        AttributeValues::Boolean => tokens::check_boolean(value),
+        AttributeValues::Boolean => None,
         AttributeValues::TokenList => tokens::check_token_list(value),
         AttributeValues::CommaTokenList => tokens::check_comma_token_list(value),
         AttributeValues::UrlTokenList => tokens::check_url_token_list(value),
@@ -144,8 +145,12 @@ fn check_attribute_value(
     check_ranges: bool,
 ) -> Option<String> {
     // In the catalog, non-ARIA booleans use HTML presence semantics.
-    if matches!(values, AttributeValues::Boolean) && !attr.starts_with("aria-") {
-        return tokens::check_html_boolean(attr, value);
+    if matches!(values, AttributeValues::Boolean) {
+        return if attr.starts_with("aria-") {
+            tokens::check_aria_boolean(value)
+        } else {
+            tokens::check_html_boolean(attr, value)
+        };
     }
     if attr == "d"
         && matches!(values, AttributeValues::CssGrammar { grammar, .. } if *grammar == D_PROPERTY_GRAMMAR)
