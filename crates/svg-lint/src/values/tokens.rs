@@ -277,7 +277,13 @@ mod tests {
                 assert_eq!(check(value), None, "{name}={value:?}");
             }
             let other = if name == "async" { "defer" } else { "async" };
-            for value in ["true", "false", other, &format!(" {name}"), &format!("{name} ")] {
+            for value in [
+                "true",
+                "false",
+                other,
+                &format!(" {name}"),
+                &format!("{name} "),
+            ] {
                 assert!(check(value).is_some(), "{name}={value:?}");
             }
         }
