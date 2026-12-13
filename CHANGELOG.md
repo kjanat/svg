@@ -16,10 +16,15 @@ When bumping the workspace version after a catalog refresh:
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-13
+
 ### Fixed
 
 - Build the NetBSD language server against the NetBSD 9 sysroot. The
   language server uses Rustls with the ring provider on NetBSD.
+- Reuse a single download when the language server requests the same remote
+  stylesheet concurrently. Reject stylesheets larger than 2 MiB and cache up to
+  32 successful responses for five minutes.
 
 ## [0.7.0] - 2026-12-11
 
@@ -558,7 +563,8 @@ When bumping the workspace version after a catalog refresh:
   keyword and `text-decoration` now includes `blink`, cross-checked against the
   SVG 1.1 property index
 
-[Unreleased]: https://github.com/kjanat/svg/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/kjanat/svg/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/kjanat/svg/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kjanat/svg/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kjanat/svg/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/kjanat/svg/compare/v0.5.1...v0.5.2
