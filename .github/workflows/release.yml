@@ -257,9 +257,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ steps.automation.outputs.token }}
-          RELEASE_TAG: ${{ needs.beepboop.outputs.tag }}
           basename: ${{ format('svg-{0}-{1}', needs.beepboop.outputs.tag, matrix.target) }}
-        run: gh release upload "${RELEASE_TAG}"
+        # actionlint:ignore-next-line script-interpolation/unknown-script-value -- Beepboop supplies the release version.
+        run: gh release upload '${{ needs.beepboop.outputs.tag }}'
           "${basename}.tar.gz"
           "${basename}.sha256"
           --clobber
