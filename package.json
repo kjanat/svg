@@ -58,7 +58,7 @@
 		"@types/deno": "^2",
 		"@kprint/kprint": "^0.65.0",
 		"ansispeck": "^0.4.3",
-		"tar": "^7.5.23",
+		"tar": "^8.0.0",
 		"node-addon-api": "^8.9",
 		"node-gyp": "^13.1.0",
 		"node-gyp-build": "^4",
