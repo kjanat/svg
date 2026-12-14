@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { env, stdout } from 'node:process';
-import { Parser, type ReadEntry } from 'tar';
+import { entries } from 'tar';
 
 const npmDir = resolve(import.meta.dirname, '..');
 const repoDir = resolve(npmDir, '..', '..');
@@ -683,25 +683,12 @@ async function extractBinariesFromTarball(
 	// node-tar handles gzip, GNU longname/longlink, PAX headers, and base-256
 	// sizes — formats the archives may grow into that a hand-rolled ustar
 	// parser would silently mis-read.
-	await new Promise<void>((resolvePromise, reject) => {
-		const parser = new Parser({
-			onReadEntry: (entry: ReadEntry) => {
-				const fileName = entry.path.replace(/^\.\//, '');
-				if (entry.type !== 'File' || !wanted.has(fileName)) {
-					entry.resume();
-					return;
-				}
-				const chunks: Buffer[] = [];
-				entry.on('data', (chunk: Buffer) => chunks.push(chunk));
-				entry.on('end', () => {
-					found.set(fileName, Buffer.concat(chunks));
-				});
-			},
-		});
-		parser.on('error', reject);
-		parser.on('end', resolvePromise);
-		parser.end(compressed);
-	});
+	for await (const entry of entries(compressed)) {
+		const fileName = entry.path.replace(/^\.\//, '');
+		if (entry.type === 'File' && wanted.has(fileName)) {
+			found.set(fileName, Buffer.from(await entry.arrayBuffer()));
+		}
+	}
 
 	return found;
 }
