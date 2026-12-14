@@ -33,7 +33,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "catalog:",
 		"@kjanat/fmt": "0.65.0",
-		"@kjanat/rshellcheck": "1.2.0",
+		"@kjanat/rshellcheck": "2.0.0",
 		"@kprint/kprint": "0.65.0",
 		"@mdn/browser-compat-data": "catalog:deno",
 		"@types/deno": "catalog:",
