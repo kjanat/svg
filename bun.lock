@@ -158,7 +158,7 @@
   "catalogs": {
     "deno": {
       "@mdn/browser-compat-data": "^8.1.9",
-      "importmapify": "^1.7.0",
+      "importmapify": "^2.0.0",
       "preact": "^11.2.0",
       "preact-render-to-string": "^6.8.3",
       "web-features": "^3.46.0",
@@ -351,7 +351,7 @@
 
     "chownr": ["chownr@3.0.0", "", {}, "sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g=="],
 
-    "dreamcli": ["@kjanat/dreamcli@3.0.1", "", { "dependencies": { "ansispeck": "^0.4.1" } }, "sha512-FY5uBPI7EQouhyUEpQdMEVew4jGEcshBZSSH6a8G47Bie+uBk1flLj8l2sJrVDOyd9lG1i1BaYyV0jmgdENp3A=="],
+    "dreamcli": ["@kjanat/dreamcli@5.8.0", "", { "dependencies": { "ansispeck": "^0.4.3" } }, "sha512-d1sMxX5lqjOdujMMQNsAab60eaUPuuaRszZmNSskkDDnaSJzPsJ6EniFJx4of1XWO5wc+82JtaRjCMnvCn3Ymw=="],
 
     "end-of-stream": ["end-of-stream@1.4.5", "", { "dependencies": { "once": "^1.4.0" } }, "sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg=="],
 
@@ -367,7 +367,7 @@
 
     "ieee754": ["ieee754@1.2.1", "", {}, "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA=="],
 
-    "importmapify": ["importmapify@1.7.0", "", { "dependencies": { "dreamcli": "npm:@kjanat/dreamcli@^3.0.1" }, "bin": { "importmapify": "dist/mod.mjs" } }, "sha512-oAScmWPf0bZLwC1mzsH5hNZ7hV8f6JfcefnJR7ikrnlfkx3dzSnEjK4OWyiCs9eUdA8XLZQb1VF5brDjrTHTuQ=="],
+    "importmapify": ["importmapify@2.0.0", "", { "dependencies": { "dreamcli": "npm:@kjanat/dreamcli@^5.4.0" }, "bin": { "importmapify": "dist/mod.mjs" } }, "sha512-ZwCNIsoBui54kTJZZQQas3vD0tO/2l1f913+J0gLBbob4GL+QVIn+ZqKMQXJ3wHNMjK/Xcu3Q8KelYKIHcgRnQ=="],
 
     "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
 
