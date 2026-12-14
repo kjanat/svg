@@ -71,7 +71,7 @@
 	"catalogs": {
 		"deno": {
 			"@mdn/browser-compat-data": "^8.1.9",
-			"importmapify": "^1.7.0",
+			"importmapify": "^2.0.0",
 			"preact": "^11.2.0",
 			"preact-render-to-string": "^6.8.3",
 			"web-features": "^3.46.0"
