@@ -4,6 +4,7 @@
 //! pulls raw files at that exact commit. The local, gitignored `svgwg/` clone
 //! is never read - the only source is canonical upstream over the network, so a
 //! regeneration is reproducible from nothing but the repo slug and a ref.
+//! CI can supply the metadata it fetched separately for the exact pinned SHA.
 //!
 //! # Sources parsed
 //!
@@ -90,8 +91,28 @@ pub fn default_branch(slug: &str) -> Fallible<String> {
 
 /// Resolve a ref (branch name or commit SHA) to its commit SHA and date.
 pub fn resolve_head(slug: &str, reference: &str) -> Fallible<Head> {
-    let url = format!("https://api.github.com/repos/{slug}/commits/{reference}");
-    let json: Value = serde_json::from_str(&get_text(&url, "application/vnd.github+json")?)?;
+    match std::env::var("SVG_REGEN_COMMIT_METADATA") {
+        Ok(metadata) => pinned_head(reference, &metadata),
+        Err(std::env::VarError::NotPresent) => {
+            let url = format!("https://api.github.com/repos/{slug}/commits/{reference}");
+            parse_head(&get_text(&url, "application/vnd.github+json")?)
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+fn pinned_head(reference: &str, metadata: &str) -> Fallible<Head> {
+    let head = parse_head(metadata)?;
+    if head.sha != reference {
+        return Err(boxed(
+            "provided commit metadata does not match the requested SHA",
+        ));
+    }
+    Ok(head)
+}
+
+fn parse_head(metadata: &str) -> Fallible<Head> {
+    let json: Value = serde_json::from_str(metadata)?;
     let sha = json
         .get("sha")
         .and_then(Value::as_str)
@@ -136,6 +157,24 @@ pub fn resolve_repo_path(base_dir: &str, href: &str) -> Fallible<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const PINNED_SHA: &str = "d34127e2c13bd29b46735ec152617db995210cd6";
+    const PINNED_METADATA: &str = r#"{"sha":"d34127e2c13bd29b46735ec152617db995210cd6","commit":{"committer":{"date":"2026-12-15T00:41:10Z"}}}"#;
+
+    #[test]
+    fn uses_supplied_commit_metadata_for_the_exact_sha() -> Fallible<()> {
+        let head = pinned_head(PINNED_SHA, PINNED_METADATA)?;
+        assert_eq!(head.sha, PINNED_SHA);
+        assert_eq!(head.committed_date, "2026-12-15T00:41:10Z");
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_mismatched_sha_or_missing_commit_date() {
+        assert!(pinned_head("master", PINNED_METADATA).is_err());
+        let missing_date = format!(r#"{{"sha":"{PINNED_SHA}"}}"#);
+        assert!(pinned_head(PINNED_SHA, &missing_date).is_err());
+    }
 
     #[test]
     fn resolves_repo_paths_without_leaving_the_repo() -> Fallible<()> {
