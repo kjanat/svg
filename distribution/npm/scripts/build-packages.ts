@@ -27,6 +27,7 @@ import { readFileSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { env, stdout } from 'node:process';
+import { gunzipSync } from 'node:zlib';
 import { entries } from 'tar';
 
 const npmDir = resolve(import.meta.dirname, '..');
@@ -516,9 +517,8 @@ async function buildHostTarball(
 
 /**
  * Extract one target's tarball binaries, or `null` when the tarball is
- * missing/incomplete and that is tolerable (missing tarball honoring
- * `--skip-missing`, tier 3, or a local non-host run). The host target's
- * tarball is built on demand in local runs.
+ * absent and that is tolerable (`--skip-missing`, tier 3, or a local
+ * non-host run). The host tarball is built on demand in local runs.
  */
 async function extractTargetBinaries(
 	matrix: Matrix,
@@ -536,20 +536,17 @@ async function extractTargetBinaries(
 			await buildHostTarball(matrix, target, opts.version, opts.downloadsDir);
 			return await extractBinariesFromTarball(tarball, matrix.binaries);
 		}
-		if (maySkip) {
-			console.warn(`skipping ${target.pkg}: ${errorCode(error) ?? errorMessage(error)}`);
+		if (maySkip && errorCode(error) === 'ENOENT') {
+			console.warn(`skipping ${target.pkg}: missing ${tarball}`);
 			return null;
 		}
-		throw new Error(`failed to read ${tarball}: ${errorMessage(error)}`);
+		throw new Error(`failed to read ${tarball}: ${errorMessage(error)}`, { cause: error });
 	}
 }
 
 /**
  * Build one facade's platform package for one target by writing its single
  * binary into `distribution/npm/dist/<facade.pkg>-<target.pkg>/bin/`.
- *
- * @returns The provided `target` when built, or `null` when the binary is
- *   missing from the archive and skipping is tolerable.
  */
 async function buildPlatformPackage(
 	matrix: Matrix,
@@ -558,19 +555,13 @@ async function buildPlatformPackage(
 	binaries: Map<string, Buffer>,
 	opts: BuildOptions,
 	meta: Record<string, unknown>,
-): Promise<Target | null> {
+): Promise<void> {
 	const pkgSuffix = `${facade.pkg}-${target.pkg}`;
 	const packageName = `${matrix.scope}/${pkgSuffix}`;
 	const dest = join(distDir, pkgSuffix);
-	const maySkip = opts.skipMissing || target.tier === 3 || opts.local;
-
 	const fileName = target.os.includes('win32') ? `${facade.bin}.exe` : facade.bin;
 	const data = binaries.get(fileName);
 	if (!data) {
-		if (maySkip) {
-			console.warn(`skipping ${packageName}: missing ${fileName} in archive`);
-			return null;
-		}
 		throw new Error(`missing ${fileName} in the ${target.rust} archive`);
 	}
 
@@ -586,7 +577,6 @@ async function buildPlatformPackage(
 	await cp(join(repoDir, 'LICENSE'), join(dest, 'LICENSE'));
 
 	console.log(`built ${formatPackage(matrix.scope, pkgSuffix, opts.version)}`);
-	return target;
 }
 
 function platformPackageJson(
@@ -671,7 +661,8 @@ async function extractBinariesFromTarball(
 	tarballPath: string,
 	binaryNames: string[],
 ): Promise<Map<string, Buffer>> {
-	const compressed = await readFile(tarballPath);
+	// Validate the full gzip stream even if the TAR reader stops at its end marker.
+	const tarball = gunzipSync(await readFile(tarballPath));
 
 	const wanted = new Set([
 		...binaryNames,
@@ -680,10 +671,7 @@ async function extractBinariesFromTarball(
 
 	const found = new Map<string, Buffer>();
 
-	// node-tar handles gzip, GNU longname/longlink, PAX headers, and base-256
-	// sizes — formats the archives may grow into that a hand-rolled ustar
-	// parser would silently mis-read.
-	for await (const entry of entries(compressed)) {
+	for await (const entry of entries(tarball, { strict: true })) {
 		const fileName = entry.path.replace(/^\.\//, '');
 		if (entry.type === 'File' && wanted.has(fileName)) {
 			found.set(fileName, Buffer.from(await entry.arrayBuffer()));
@@ -731,11 +719,11 @@ async function build(opts: BuildOptions): Promise<void> {
 		if (!binaries) continue;
 
 		for (const facade of selectedFacades) {
-			const built = await withLogGroup(
+			await withLogGroup(
 				`${matrix.scope}/${facade.pkg}-${target.pkg}`,
 				() => buildPlatformPackage(matrix, facade, target, binaries, opts, meta),
 			);
-			if (built) builtByFacade.get(facade.name)?.push(built);
+			builtByFacade.get(facade.name)?.push(target);
 		}
 	}
 
