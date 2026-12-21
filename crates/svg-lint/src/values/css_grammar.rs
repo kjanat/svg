@@ -3328,20 +3328,34 @@ mod tests {
         );
     }
 
+    // Claim: "All rows must have an equal number of mesh points on them. If
+    // there is an inconsistent number of mesh points specified in the rows,
+    // the function is invalid."
+    // https://drafts.csswg.org/css-images-5/#funcdef-mesh-gradient
     #[test]
     fn mesh_gradient_rows_must_have_equal_widths() {
         let mask = real("mask", None, "<mask-layer>#");
         valid(
             mask,
             &[
+                "mesh-gradient(red, blue; green, yellow)",
+                "mesh-gradient(red, blue, white; green, yellow, black)",
                 "mesh-gradient(rgb(255, 0, 0), blue; white, black)",
                 "mesh-gradient(in srgb, red, blue; white, black)",
+                "mesh-gradient(red, blue, white; green, yellow, black; red, red, red)",
+                "mesh-gradient(rgb(1, 2, 3), blue; green, hsl(0, 50%, 50%))",
+                "mesh-gradient(in oklab, red, blue; green, yellow)",
+                "mesh-gradient(in oklab, rgb(1, 2, 3), blue; green, yellow)",
             ],
         );
         invalid(
             mask,
             &[
-                "mesh-gradient(red, blue; white, black, green)",
+                "mesh-gradient(red, blue; green, yellow, white)",
+                "mesh-gradient(red, blue, white; green, yellow)",
+                "mesh-gradient(in oklab, red, blue; green, yellow, white)",
+                "mesh-gradient(rgb(1, 2, 3), blue; green, yellow, white)",
+                "mesh-gradient(red, blue; green, yellow; red, blue, white)",
                 "MESH-GRADIENT(in srgb, red, blue; white, black; red, blue, green)",
             ],
         );

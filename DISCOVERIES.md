@@ -199,6 +199,11 @@
   comma, and `<zero>`, `<url-modifier>` and `<top>` have no syntax. svg-lint's
   `NAMED_TYPES` take precedence over the table for these.
 
+- When Webref supplies a property's grammar, its `href` also supplies the
+  hover's spec link. SVGWG can cite an older edition, as with `word-break` and
+  CSS Text 3. Matching names alone would redirect SVG attributes such as
+  `offset` to unrelated CSS properties.
+
 ## svg-lint Value Checks
 
 - `clip-path`, `mask`, `filter` and `cursor` parse any CSS value: values other
@@ -211,6 +216,10 @@
 - A numeric slot takes a math function (its type is known only after evaluation)
   but no other function: `match_numeric` answers `Unknown` for any function,
   which once let `linear-gradient()` satisfy `<mask-layer>`'s `<position>`.
+
+- Webref's `mesh-gradient()` grammar matches each row's `<mesh-point>#{2,}`
+  independently. CSS Images 5 also requires equal row widths, so
+  `css_grammar::rectangular_mesh` checks them after the grammar match.
 
 - Typed attribute rules in tree-sitter-svg reject invalid values outright, so
   the value lint never sees them: `id="a b"`,

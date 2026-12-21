@@ -646,12 +646,23 @@ mod tests {
     #[test]
     fn delegated_css_grammar_uses_its_own_spec_link_when_available() {
         let inputs = crate::treesitter::GrammarProjectionInputs::for_tests();
-        for (name, expected) in [
+        let original = "https://example.test/original";
+        for (name, initial, expected) in [
             (
                 "word-break",
+                CatalogAttributeValues::FreeText,
                 "https://drafts.csswg.org/css-text-4/#propdef-word-break",
             ),
-            ("opacity", "https://example.test/original"),
+            // A Webref grammar without an href keeps the original link.
+            ("opacity", CatalogAttributeValues::FreeText, original),
+            // A local grammar takes precedence even if Webref has the same name.
+            (
+                "word-break",
+                CatalogAttributeValues::Enum {
+                    values: vec!["normal".to_owned()],
+                },
+                original,
+            ),
         ] {
             let mut attribute = super::super::AttributeAccumulator::new(name.to_owned()).finish(
                 &std::collections::BTreeSet::new(),
@@ -660,7 +671,8 @@ mod tests {
                 &BTreeMap::new(),
                 Some(&inputs),
             );
-            attribute.spec_url = Some("https://example.test/original".to_owned());
+            attribute.spec_url = Some(original.to_owned());
+            attribute.values = initial.clone();
             apply_derived_value_space(
                 &mut attribute,
                 None,
@@ -668,7 +680,11 @@ mod tests {
                 &BTreeMap::new(),
                 &BTreeMap::new(),
             );
-            assert_ne!(attribute.values, CatalogAttributeValues::FreeText);
+            if initial == CatalogAttributeValues::FreeText {
+                assert_ne!(attribute.values, CatalogAttributeValues::FreeText);
+            } else {
+                assert_eq!(attribute.values, initial);
+            }
             assert_eq!(attribute.spec_url.as_deref(), Some(expected));
         }
     }
