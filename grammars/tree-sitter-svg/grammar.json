@@ -3,14 +3,14 @@
 	"sources": {
 		"webref_css": {
 			"name": "@webref/css",
-			"version": "8.8.3",
-			"url": "https://unpkg.com/@webref/css@8.8.3/css.json"
+			"version": "8.8.4",
+			"url": "https://unpkg.com/@webref/css@8.8.4/css.json"
 		},
 		"css_unit_pages": [
 			"https://drafts.csswg.org/css-values-4/"
 		],
 		"svg_clock_value_syntax": "https://svgwg.org/specs/animations/",
-		"paths_html": "https://raw.githubusercontent.com/w3c/svgwg/75aa772f95d9878006fc347a760d0b84838cc0ca/master/paths.bs"
+		"paths_html": "https://raw.githubusercontent.com/w3c/svgwg/d34127e2c13bd29b46735ec152617db995210cd6/master/paths.bs"
 	},
 	"attribute_buckets": {
 		"keyword": [

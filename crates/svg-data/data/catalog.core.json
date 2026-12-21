@@ -13143,22 +13143,30 @@
     {
       "name": "async",
       "spec_url": null,
-      "experimental": true,
       "standard_track": true,
       "animation": "not_animatable",
       "presentation_attribute": null,
       "baseline": {
         "support": {
+          "chrome": "142",
+          "chrome_android": "142",
+          "edge": "142",
           "firefox": "117",
-          "firefox_android": "117"
+          "firefox_android": "117",
+          "safari": "26.2",
+          "safari_ios": "26.2"
         },
-        "status": "limited",
-        "raw_status": "false"
+        "status": "newly",
+        "raw_status": "\"low\"",
+        "low_date": {
+          "raw": "2025-12-12",
+          "date": "2025-12-12"
+        }
       },
       "browser_support": {
         "chrome": [
           {
-            "version_added": false,
+            "version_added": "142",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13167,7 +13175,7 @@
         ],
         "chrome_android": [
           {
-            "version_added": false,
+            "version_added": "142",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13176,7 +13184,7 @@
         ],
         "edge": [
           {
-            "version_added": false,
+            "version_added": "142",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13212,7 +13220,7 @@
         ],
         "oculus": [
           {
-            "version_added": false,
+            "version_added": "42.0",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13221,7 +13229,7 @@
         ],
         "opera": [
           {
-            "version_added": false,
+            "version_added": "126",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13230,7 +13238,7 @@
         ],
         "opera_android": [
           {
-            "version_added": false,
+            "version_added": "93",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13239,7 +13247,7 @@
         ],
         "safari": [
           {
-            "version_added": false,
+            "version_added": "26.2",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13248,7 +13256,7 @@
         ],
         "safari_ios": [
           {
-            "version_added": false,
+            "version_added": "26.2",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13257,7 +13265,7 @@
         ],
         "samsunginternet_android": [
           {
-            "version_added": false,
+            "version_added": "30.0",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13266,7 +13274,7 @@
         ],
         "webview_android": [
           {
-            "version_added": false,
+            "version_added": "142",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13275,7 +13283,7 @@
         ],
         "webview_ios": [
           {
-            "version_added": false,
+            "version_added": "26.2",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -13286,20 +13294,28 @@
       "element_compat": [
         {
           "element": "script",
-          "experimental": true,
           "standard_track": true,
           "baseline": {
             "support": {
+              "chrome": "142",
+              "chrome_android": "142",
+              "edge": "142",
               "firefox": "117",
-              "firefox_android": "117"
+              "firefox_android": "117",
+              "safari": "26.2",
+              "safari_ios": "26.2"
             },
-            "status": "limited",
-            "raw_status": "false"
+            "status": "newly",
+            "raw_status": "\"low\"",
+            "low_date": {
+              "raw": "2025-12-12",
+              "date": "2025-12-12"
+            }
           },
           "browser_support": {
             "chrome": [
               {
-                "version_added": false,
+                "version_added": "142",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13308,7 +13324,7 @@
             ],
             "chrome_android": [
               {
-                "version_added": false,
+                "version_added": "142",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13317,7 +13333,7 @@
             ],
             "edge": [
               {
-                "version_added": false,
+                "version_added": "142",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13353,7 +13369,7 @@
             ],
             "oculus": [
               {
-                "version_added": false,
+                "version_added": "42.0",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13362,7 +13378,7 @@
             ],
             "opera": [
               {
-                "version_added": false,
+                "version_added": "126",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13371,7 +13387,7 @@
             ],
             "opera_android": [
               {
-                "version_added": false,
+                "version_added": "93",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13380,7 +13396,7 @@
             ],
             "safari": [
               {
-                "version_added": false,
+                "version_added": "26.2",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13389,7 +13405,7 @@
             ],
             "safari_ios": [
               {
-                "version_added": false,
+                "version_added": "26.2",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13398,7 +13414,7 @@
             ],
             "samsunginternet_android": [
               {
-                "version_added": false,
+                "version_added": "30.0",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13407,7 +13423,7 @@
             ],
             "webview_android": [
               {
-                "version_added": false,
+                "version_added": "142",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -13416,7 +13432,7 @@
             ],
             "webview_ios": [
               {
-                "version_added": false,
+                "version_added": "26.2",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -24162,6 +24178,15 @@
       "standard_track": false,
       "animation": "not_animatable",
       "presentation_attribute": null,
+      "baseline": {
+        "support": {
+          "chrome": "157",
+          "chrome_android": "157",
+          "edge": "157"
+        },
+        "status": "limited",
+        "raw_status": "false"
+      },
       "browser_support": {
         "chrome": [
           {
@@ -24237,7 +24262,7 @@
         ],
         "opera_android": [
           {
-            "version_added": false,
+            "version_added": "105",
             "flags": [],
             "impl_url": [],
             "partial_implementation": false,
@@ -63073,7 +63098,9 @@
           "baseline": {
             "support": {
               "firefox": "61",
-              "firefox_android": "61"
+              "firefox_android": "61",
+              "safari": "27.3",
+              "safari_ios": "27.3"
             },
             "status": "limited",
             "raw_status": "false"
@@ -71892,7 +71919,7 @@
             ],
             "safari": [
               {
-                "version_added": false,
+                "version_added": "preview",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -72033,7 +72060,7 @@
             ],
             "safari": [
               {
-                "version_added": false,
+                "version_added": "preview",
                 "flags": [],
                 "impl_url": [],
                 "partial_implementation": false,
@@ -97991,6 +98018,7 @@
           "break-all",
           "break-word",
           "keep-all",
+          "keep-hangul",
           "manual",
           "normal"
         ]
@@ -107277,6 +107305,7 @@
   ],
   "css_definitions": {
     "types": {
+      "2d-gradient": "[ <mesh-gradient()> | <freeform-gradient()> ]",
       "absolute-size": "[ xx-small | x-small | small | medium | large | x-large | xx-large | xxx-large ]",
       "alpha-value": "<number> | <percentage>",
       "alt-text": "[ <string> | <counter> | <attr()> ]+",
@@ -107352,12 +107381,13 @@
       "font-variant-css2": "normal | small-caps",
       "font-weight-absolute": "[ normal | bold | <number [1,1000]> ]",
       "font-width-css3": "normal | ultra-condensed | extra-condensed | condensed | semi-condensed | semi-expanded | expanded | extra-expanded | ultra-expanded",
+      "freeform-color-stop": "<color> <position> [ / <number [-∞,∞]> ]?",
       "generic-font-complete": "serif | sans-serif | system-ui | cursive | fantasy | math | monospace",
       "generic-font-family": "<generic-font-script-specific>| <generic-font-complete> | <generic-font-incomplete>",
       "generic-font-incomplete": "ui-serif | ui-sans-serif | ui-monospace | ui-rounded",
       "generic-font-script-specific": "generic(fangsong) | generic(kai) | generic(khmer-mul) | generic(nastaliq)",
       "geometry-box": "<shape-box> | fill-box | stroke-box | view-box",
-      "gradient": "[ <linear-gradient()> | <repeating-linear-gradient()> | <radial-gradient()> | <repeating-radial-gradient()> | <conic-gradient()> | <repeating-conic-gradient()> ]",
+      "gradient": "[ <linear-gradient()> | <repeating-linear-gradient()> | <radial-gradient()> | <repeating-radial-gradient()> | <conic-gradient()> | <repeating-conic-gradient()> | <2d-gradient> ]",
       "historical-lig-values": "[ historical-ligatures | no-historical-ligatures ]",
       "horizontal-line-command": "hline [ to [ <length-percentage> | left | center | right | x-start | x-end ] | by <length-percentage> ]",
       "hue": "<number> | <angle>",
@@ -107389,6 +107419,10 @@
       "mask-reference": "none | <image> | <mask-source>",
       "mask-source": "<url>",
       "masking-mode": "alpha | luminance | match-source",
+      "mesh-absolute-position": "<position> [ with <position> [ / <position> ]{0,3} ]?",
+      "mesh-point": "<color> [ <mesh-absolute-position> | <mesh-relative-position> ]?",
+      "mesh-relative-control-point": "<coordinate-pair> [from origin]?",
+      "mesh-relative-position": "by <coordinate-pair> [ with <mesh-relative-control-point> [ / <mesh-relative-control-point> ]{0,3} ]?",
       "modern-device-cmyk-syntax": "device-cmyk( <cmyk-component>{4} [ / [ <alpha-value> | none ] ]? )",
       "modern-hsl-syntax": "hsl([from <color>]? [<hue> | none] [<percentage> | <number> | none] [<percentage> | <number> | none] [ / [<alpha-value> | none] ]? )",
       "modern-hsla-syntax": "hsla([from <color>]? [<hue> | none] [<percentage> | <number> | none] [<percentage> | <number> | none] [ / [<alpha-value> | none] ]? )",
@@ -107535,6 +107569,9 @@
       "fit-content": [
         "fit-content( <length-percentage> )"
       ],
+      "freeform-gradient": [
+        "freeform-gradient( <color-interpolation-method>? , <freeform-color-stop># )"
+      ],
       "grayscale": [
         "grayscale( [ <number> | <percentage> ]? )"
       ],
@@ -107588,6 +107625,9 @@
       ],
       "linear-gradient": [
         "linear-gradient( [ <linear-gradient-syntax> ] )"
+      ],
+      "mesh-gradient": [
+        "mesh-gradient( <color-interpolation-method>?, <mesh-point>#{2,} [ ';' <mesh-point>#{2,} ]+ )"
       ],
       "oklab": [
         "oklab([from <color>]? [<percentage> | <number> | none] [<percentage> | <number> | none] [<percentage> | <number> | none] [ / [<alpha-value> | none] ]? )"
