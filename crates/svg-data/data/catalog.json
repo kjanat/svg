@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "commit": "75aa772f95d9878006fc347a760d0b84838cc0ca",
+  "commit": "d34127e2c13bd29b46735ec152617db995210cd6",
   "core": {
     "href": "catalog.core.json"
   },
