@@ -1,7 +1,17 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": [
-		"config:recommended"
+		"config:recommended",
+		"abandonments:recommended",
+		"github>kjanat/beepboop:actions"
+	],
+	"gitIgnoredAuthors": [
+		"41898282+github-actions[bot]@users.noreply.github.com",
+		"github-actions[bot]@users.noreply.github.com",
+		"114827586+autofix-ci[bot]@users.noreply.github.com"
+	],
+	"addLabels": [
+		"dependencies"
 	],
 	"timezone": "Europe/Amsterdam",
 	"schedule": ["* * * * 1"],
@@ -46,6 +56,18 @@
 		}
 	],
 	"packageRules": [
+		{
+			"description": "Generate the Deno import map from bun.lock instead of updating it directly.",
+			"matchManagers": ["deno"],
+			"matchFileNames": ["/^(?:\\.\\/)?import_map\\.json$/"],
+			"enabled": false
+		},
+		{
+			"description": "Bump the Bun catalog entries that supply generated import-map versions.",
+			"matchManagers": ["bun"],
+			"matchPackageNames": ["@mdn/browser-compat-data", "@types/bun", "web-features"],
+			"rangeStrategy": "bump"
+		},
 		{
 			"matchDatasources": ["crate"],
 			"matchUpdateTypes": ["minor", "patch"],
