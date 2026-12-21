@@ -1,7 +1,17 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": [
-		"config:recommended"
+		"config:recommended",
+		"abandonments:recommended",
+		"github>kjanat/beepboop:actions"
+	],
+	"gitIgnoredAuthors": [
+		"41898282+github-actions[bot]@users.noreply.github.com",
+		"github-actions[bot]@users.noreply.github.com",
+		"114827586+autofix-ci[bot]@users.noreply.github.com"
+	],
+	"addLabels": [
+		"dependencies"
 	],
 	"timezone": "Europe/Amsterdam",
 	"schedule": ["* * * * 1"],
