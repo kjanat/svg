@@ -11,21 +11,21 @@ files=(samples/*.svg samples/assets/*.svg)
 fail=0
 
 for f in "${files[@]}"; do
-	output="$(run tree-sitter-cli parse --xml "$f" 2>&1)"
+	output="$(run tree-sitter-cli parse --xml "${f}" 2>&1)"
 	status=$?
 
 	if ((status != 0)); then
-		echo "FAIL (non-zero exit): $f"
-		printf '%s\n' "$output"
+		echo "FAIL (non-zero exit): ${f}"
+		printf '%s\n' "${output}"
 		fail=1
 		continue
 	fi
 
-	if grep -Eq '<(ERROR|MISSING)([[:space:]>]|/>)' <<<"$output"; then
-		echo "FAIL (parse error node): $f"
-		printf '%s\n' "$output"
+	if grep -Eq '<(ERROR|MISSING)([[:space:]>]|/>)' <<<"${output}"; then
+		echo "FAIL (parse error node): ${f}"
+		printf '%s\n' "${output}"
 		fail=1
 	fi
 done
 
-exit "$fail"
+exit "${fail}"

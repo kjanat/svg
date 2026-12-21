@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -o pipefail
 
 # Version optional from first arg
 VERSION="${1:-latest}"

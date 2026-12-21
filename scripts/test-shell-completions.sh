@@ -109,22 +109,23 @@ lassign [wait] pid spawn_id os_error code
 if {$os_error != 0 || $code != 0} { error "zsh returned $code" }
 EXPECT
 
-pwsh -NoLogo -NoProfile -NonInteractive -Command '
-    $ErrorActionPreference = "Stop"
-    . (Join-Path $env:SVG_COMPLETION_TEST_DIR "powershell/_svg.ps1")
-    function Assert-Completion($line, $expected) {
-        $result = TabExpansion2 -inputScript $line -cursorColumn $line.Length
-        if ($expected -notin $result.CompletionMatches.CompletionText) {
-            throw "Missing completion [$expected] for [$line]: $($result.CompletionMatches.CompletionText)"
-        }
+cat >check-completions.ps1 <<'POWERSHELL'
+$ErrorActionPreference = "Stop"
+. (Join-Path $env:SVG_COMPLETION_TEST_DIR "powershell/_svg.ps1")
+function Assert-Completion($line, $expected) {
+    $result = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+    if ($expected -notin $result.CompletionMatches.CompletionText) {
+        throw "Missing completion [$expected] for [$line]: $($result.CompletionMatches.CompletionText)"
     }
-    Assert-Completion "svg-format --indent-w" "--indent-width"
-    Assert-Completion "svg-format --attribute-sort al" "alphabetical"
-    Assert-Completion "svg-format sam" ("{0}sample file.svg{0}" -f [char]39)
-    Assert-Completion "svg-lint --force-p" "--force-profile"
-    Assert-Completion "svg-lint --format j" "json"
-    Assert-Completion "svg-lint --format=j" "--format=json"
-    Assert-Completion "svg-lint --profile svg2" "svg2"
-    Assert-Completion "svg-lint sam" ("{0}sample file.svg{0}" -f [char]39)
-    Assert-Completion "svg-language-server --st" "--stdio"
-'
+}
+Assert-Completion "svg-format --indent-w" "--indent-width"
+Assert-Completion "svg-format --attribute-sort al" "alphabetical"
+Assert-Completion "svg-format sam" ("{0}sample file.svg{0}" -f [char]39)
+Assert-Completion "svg-lint --force-p" "--force-profile"
+Assert-Completion "svg-lint --format j" "json"
+Assert-Completion "svg-lint --format=j" "--format=json"
+Assert-Completion "svg-lint --profile svg2" "svg2"
+Assert-Completion "svg-lint sam" ("{0}sample file.svg{0}" -f [char]39)
+Assert-Completion "svg-language-server --st" "--stdio"
+POWERSHELL
+pwsh -NoLogo -NoProfile -NonInteractive -File ./check-completions.ps1

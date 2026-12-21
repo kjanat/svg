@@ -8,7 +8,10 @@ tree-sitter generate
 bunx '@kjanat/fmt' .
 
 # Re-stage only generated files that now differ from the index
-mapfile -d '' changed < <(git diff --name-only -z -- src/)
+paths=$(mktemp)
+trap 'rm -f -- "${paths}"' EXIT
+git diff --name-only -z -- src/ >"${paths}"
+mapfile -d '' changed <"${paths}"
 if ((${#changed[@]})); then
 	git add -- "${changed[@]}"
 	echo "pre-commit: re-staged changed generated files:"
