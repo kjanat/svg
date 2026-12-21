@@ -172,10 +172,12 @@ mod tests {
     #[test]
     fn rejects_mismatched_sha_or_missing_commit_date() {
         assert!(pinned_head("master", PINNED_METADATA).is_err());
-        assert!(pinned_head(PINNED_SHA, &format!(r#"{{"sha":"{PINNED_SHA}"}}"#)).is_err());
+        let missing_date = format!(r#"{{"sha":"{PINNED_SHA}"}}"#);
+        assert!(pinned_head(PINNED_SHA, &missing_date).is_err());
     }
 
- -> Fallible<()> {
+    #[test]
+    fn resolves_repo_paths_without_leaving_the_repo() -> Fallible<()> {
         assert_eq!(
             resolve_repo_path("master", "../specs/animations/master/definitions.xml")?,
             "specs/animations/master/definitions.xml"
