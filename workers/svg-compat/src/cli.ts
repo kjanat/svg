@@ -28,8 +28,8 @@
  */
 // @ts-nocheck Deno
 
-import type { Out } from 'dreamcli';
-import { cli, command, flag, group } from 'dreamcli';
+import type { Out } from '@kjanat/dreamcli';
+import { cli, command, flag, group } from '@kjanat/dreamcli';
 
 import { buildOutput, buildSnapshot, SVG_COMPAT_SCHEMA } from '#lib';
 import { renderDataSummary, renderSchemaSummary } from '#src/cli_render.ts';

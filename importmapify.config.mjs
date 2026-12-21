@@ -38,7 +38,7 @@ export default defineConfig({
 		'@std/path': 'jsr:@std/path@1',
 		bcd: `npm:@mdn/browser-compat-data@${bcd}`,
 		'bun-types': `npm:bun-types@${bunTypes}`,
-		dreamcli: `jsr:@kjanat/dreamcli@${dreamcli}`,
+		'@kjanat/dreamcli': `jsr:@kjanat/dreamcli@${dreamcli}`,
 		preact: `https://esm.sh/preact@${preact}`,
 		'preact-render-to-string': `https://esm.sh/preact-render-to-string@${preactRts}`,
 		react: `https://esm.sh/preact@${preact}/compat`,
