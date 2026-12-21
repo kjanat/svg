@@ -393,10 +393,14 @@ pub(super) fn apply_derived_value_space(
         attribute.values = values.clone();
         return;
     }
-    if let Some(values) =
-        css_property_value_space(&attribute.name, grammar_inputs, descriptions_by_id)
+    if let Some(inputs) = grammar_inputs
+        && let Some(values) = css_property_value_space(&attribute.name, inputs, descriptions_by_id)
     {
         attribute.values = values;
+        // SVGWG may link to an older edition that omits accepted keywords.
+        if let Some(href) = inputs.property_href(&attribute.name) {
+            attribute.spec_url = Some(href.to_owned());
+        }
         return;
     }
     // Properties SVG 2 removed but SVG 1.1 defines (e.g. `kerning`,
@@ -601,10 +605,9 @@ fn resolve_source_grammar(
 /// split.
 fn css_property_value_space(
     name: &str,
-    grammar_inputs: Option<&crate::treesitter::GrammarProjectionInputs>,
+    inputs: &crate::treesitter::GrammarProjectionInputs,
     descriptions_by_id: &BTreeMap<&str, &str>,
 ) -> Option<CatalogAttributeValues> {
-    let inputs = grammar_inputs?;
     let syntax = inputs.property_syntax(name)?;
     resolve_source_grammar(name, syntax, Some(inputs), descriptions_by_id)
 }
@@ -639,6 +642,52 @@ fn is_genuinely_free_value(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn delegated_css_grammar_uses_its_own_spec_link_when_available() {
+        let inputs = crate::treesitter::GrammarProjectionInputs::for_tests();
+        let original = "https://example.test/original";
+        for (name, initial, expected) in [
+            (
+                "word-break",
+                CatalogAttributeValues::FreeText,
+                "https://drafts.csswg.org/css-text-4/#propdef-word-break",
+            ),
+            // A Webref grammar without an href keeps the original link.
+            ("opacity", CatalogAttributeValues::FreeText, original),
+            // A local grammar takes precedence even if Webref has the same name.
+            (
+                "word-break",
+                CatalogAttributeValues::Enum {
+                    values: vec!["normal".to_owned()],
+                },
+                original,
+            ),
+        ] {
+            let mut attribute = super::super::AttributeAccumulator::new(name.to_owned()).finish(
+                &std::collections::BTreeSet::new(),
+                &BTreeMap::new(),
+                &BTreeMap::new(),
+                &BTreeMap::new(),
+                Some(&inputs),
+            );
+            attribute.spec_url = Some(original.to_owned());
+            attribute.values = initial.clone();
+            apply_derived_value_space(
+                &mut attribute,
+                None,
+                Some(&inputs),
+                &BTreeMap::new(),
+                &BTreeMap::new(),
+            );
+            if initial == CatalogAttributeValues::FreeText {
+                assert_ne!(attribute.values, CatalogAttributeValues::FreeText);
+            } else {
+                assert_eq!(attribute.values, initial);
+            }
+            assert_eq!(attribute.spec_url.as_deref(), Some(expected));
+        }
+    }
 
     #[test]
     fn drawable_is_a_boolean_without_svg_grammar() {

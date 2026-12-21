@@ -3,6 +3,7 @@
 # Optional env: ONLY_PACKAGE (single-package mode for matrix jobs),
 # NPM_TOKEN (bootstrap auth; empty relies on OIDC trusted publishing).
 set -euo pipefail
+shopt -s inherit_errexit
 
 RELEASE_TAG="${RELEASE_TAG:?RELEASE_TAG required}"
 DIST_TAG="${DIST_TAG:?DIST_TAG required}"

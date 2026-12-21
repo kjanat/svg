@@ -41,8 +41,14 @@ toml_string() {
 
 for config in "${ZED_LANGUAGES_DIR}"/*/config.toml; do
 	[[ -f "${config}" ]] || continue
-	grammar=$(toml_string grammar "${config}")
-	name=$(toml_string name "${config}")
+	grammar=$(
+		set -e
+		toml_string grammar "${config}"
+	)
+	name=$(
+		set -e
+		toml_string name "${config}"
+	)
 
 	if [[ -z "${grammar}" || -z "${name}" ]]; then
 		printf 'missing name or grammar in %s\n' "${config}" >&2

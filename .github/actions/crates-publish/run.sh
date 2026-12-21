@@ -3,6 +3,7 @@
 # Optional env: RETRY_WAIT (seconds after a 429, default 630),
 # MAX_RETRIES (default 8).
 set -euo pipefail
+shopt -s inherit_errexit
 
 CARGO_REGISTRY_TOKEN="${CARGO_REGISTRY_TOKEN:?CARGO_REGISTRY_TOKEN required}"
 CRATE="${CRATE:?CRATE required}"
