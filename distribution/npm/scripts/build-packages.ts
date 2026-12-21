@@ -35,6 +35,7 @@ const repoDir = resolve(npmDir, '..', '..');
 const distDir = join(npmDir, 'dist');
 
 const ARCHIVE_PREFIX = 'svg';
+const TAR_BLOCK_SIZE = 512;
 const META_PACKAGE = 'svg-language-server';
 const FACADE_LIB_FILES = ['resolve.mjs', 'launch.mjs', 'libc.mjs'] as const;
 
@@ -663,6 +664,10 @@ async function extractBinariesFromTarball(
 ): Promise<Map<string, Buffer>> {
 	// Validate the full gzip stream even if the TAR reader stops at its end marker.
 	const tarball = gunzipSync(await readFile(tarballPath));
+	// Strict parsing can stop silently on a partial final header.
+	if (tarball.length % TAR_BLOCK_SIZE !== 0) {
+		throw new Error('incomplete TAR block');
+	}
 
 	const wanted = new Set([
 		...binaryNames,
