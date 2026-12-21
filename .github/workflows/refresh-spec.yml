@@ -246,8 +246,35 @@ jobs:
         if: *AnyOne
         run: bun install --force
 
+      - name: Read upstream commit metadata
+        id: upstream-commit
+        if: *AnyOne
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          SVGWG_HEAD_COMMIT: ${{ needs.check.outputs.head_commit }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sha = $env:SVGWG_HEAD_COMMIT
+          if ($sha -cnotmatch '^[0-9a-f]{40}$') { throw "Expected a full svgwg commit SHA" }
+          $headers = @{
+            Authorization = "Bearer $env:GH_READ_TOKEN"
+            Accept = "application/vnd.github+json"
+          }
+          $response = Invoke-WebRequest -Uri "https://api.github.com/repos/w3c/svgwg/commits/$sha" -Headers $headers -MaximumRedirection 0 -TimeoutSec 30
+          $document = [System.Text.Json.JsonDocument]::Parse([string]$response.Content)
+          try {
+            $commit = $document.RootElement
+            $date = $commit.GetProperty('commit').GetProperty('committer').GetProperty('date').GetString()
+            if ($commit.GetProperty('sha').GetString() -cne $sha -or !$date) { throw "Missing or mismatched svgwg commit metadata" }
+            $metadata = @{ sha = $sha; commit = @{ committer = @{ date = $date } } } | ConvertTo-Json -Compress -Depth 4
+            "metadata=$metadata" >> $env:GITHUB_OUTPUT
+          } finally {
+            $document.Dispose()
+          }
+
       - name: Regenerate catalog and grammars, and validate consumers
         if: *AnyOne
+        env: { SVG_REGEN_COMMIT_METADATA: "${{ steps.upstream-commit.outputs.metadata }}" }
         run: |
           $ErrorActionPreference = "Stop"
           $check = ConvertFrom-Json $env:CHECK_OUTPUTS_JSON | Select-Object -Property head_commit
