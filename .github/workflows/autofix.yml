@@ -29,5 +29,5 @@ jobs:
         run: |
           bun install --frozen-lockfile --ignore-scripts --filter svg
           bun run importmapify
-      - uses: kjanat/actions@fmt
+      - uses: kjanat/kprint@action/fmt
       - uses: autofix-ci/action@v1
