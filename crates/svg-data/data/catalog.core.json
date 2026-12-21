@@ -11188,7 +11188,7 @@
       "name": "alignment-baseline",
       "description": "This property is defined in the CSS Line Layout Module 3 specification. See 'alignment-baseline'. [css-inline-3]",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/alignment-baseline",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#AlignmentBaselineProperty",
+      "spec_url": "https://drafts.csswg.org/css-inline-3/#propdef-alignment-baseline",
       "standard_track": true,
       "animation": "discrete",
       "presentation_attribute": "alignment-baseline",
@@ -14727,7 +14727,7 @@
     },
     {
       "name": "background",
-      "spec_url": "https://drafts.csswg.org/css-backgrounds-3/#background",
+      "spec_url": "https://drafts.csswg.org/css-backgrounds-4/#propdef-background",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -15547,7 +15547,7 @@
       "name": "baseline-shift",
       "description": "This property is defined in the CSS Line Layout Module 3 specification. See 'baseline-shift'. [css-inline-3]",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/baseline-shift",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#BaselineShiftProperty",
+      "spec_url": "https://drafts.csswg.org/css-inline-3/#propdef-baseline-shift",
       "standard_track": true,
       "animation": "additive",
       "presentation_attribute": "baseline-shift",
@@ -16274,7 +16274,7 @@
     },
     {
       "name": "block-size",
-      "spec_url": "https://drafts.csswg.org/css-writing-modes/#block-size",
+      "spec_url": "https://drafts.csswg.org/css-sizing-3/#propdef-block-size",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -16368,7 +16368,7 @@
     },
     {
       "name": "border-style",
-      "spec_url": "https://www.w3.org/TR/css-backgrounds-3/#propdef-border-style",
+      "spec_url": "https://drafts.csswg.org/css-borders-4/#propdef-border-style",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -16447,7 +16447,7 @@
     },
     {
       "name": "border-top-style",
-      "spec_url": "https://www.w3.org/TR/css-backgrounds-3/#propdef-border-top-style",
+      "spec_url": "https://drafts.csswg.org/css-borders-4/#propdef-border-top-style",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -18474,7 +18474,7 @@
       "name": "color",
       "description": "See the CSS Color Module Level 3 specification for the definition of 'color'. [css-color-3]",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/color",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/painting.html#ColorProperty",
+      "spec_url": "https://drafts.csswg.org/css-color-4/#propdef-color",
       "standard_track": true,
       "animation": "additive",
       "presentation_attribute": "color",
@@ -19403,7 +19403,7 @@
     },
     {
       "name": "content",
-      "spec_url": "https://www.w3.org/TR/css-content-3/#propdef-content",
+      "spec_url": "https://drafts.csswg.org/css-content-3/#propdef-content",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -22825,7 +22825,7 @@
       "name": "direction",
       "description": "The property specifies the inline-base direction of a 'text' or 'tspan' element. It defines the start and end points of a line of text as used by the 'text-anchor' and 'inline-size' properties. It also may affect the direction in which characters are positioned if the 'unicode-bidi' property's value is either embed or bidi-override.",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/direction",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#DirectionProperty",
+      "spec_url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-direction",
       "standard_track": true,
       "animation": "discrete",
       "presentation_attribute": "direction",
@@ -23599,7 +23599,7 @@
       "name": "dominant-baseline",
       "description": "This property is defined in the CSS Line Layout Module 3 specification. See 'dominant-baseline'. [css-inline-3]",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/dominant-baseline",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#DominantBaselineProperty",
+      "spec_url": "https://drafts.csswg.org/css-inline-3/#propdef-dominant-baseline",
       "standard_track": true,
       "animation": "discrete",
       "presentation_attribute": "dominant-baseline",
@@ -31016,7 +31016,7 @@
     },
     {
       "name": "float",
-      "spec_url": "https://www.w3.org/TR/CSS21/visuren.html#propdef-float",
+      "spec_url": "https://drafts.csswg.org/css-page-floats-3/#propdef-float",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -32162,7 +32162,7 @@
     },
     {
       "name": "font",
-      "spec_url": "https://www.w3.org/TR/css-fonts-3/#font-prop",
+      "spec_url": "https://drafts.csswg.org/css-fonts-4/#propdef-font",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -32719,7 +32719,7 @@
     },
     {
       "name": "font-feature-settings",
-      "spec_url": "https://www.w3.org/TR/css-fonts-3/#font-feature-settings-prop",
+      "spec_url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-feature-settings",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -32798,7 +32798,7 @@
     },
     {
       "name": "font-kerning",
-      "spec_url": "https://www.w3.org/TR/css-fonts-3/#font-kerning-prop",
+      "spec_url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-kerning",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -34725,7 +34725,7 @@
     },
     {
       "name": "font-variant-ligatures",
-      "spec_url": "https://www.w3.org/TR/css-fonts-3/#font-variant-ligatures-prop",
+      "spec_url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-variant-ligatures",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -35144,7 +35144,7 @@
     {
       "name": "font-width",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/font-width",
-      "spec_url": null,
+      "spec_url": "https://drafts.csswg.org/css-fonts-4/#propdef-font-width",
       "experimental": true,
       "standard_track": false,
       "animation": "not_animatable",
@@ -37127,7 +37127,7 @@
       "name": "glyph-orientation-vertical",
       "description": "This property applies only to vertical text. It has been obsoleted in SVG 2 and partially replaced by the 'text-orientation' property of CSS Writing Modes Level 3. The following SVG 1.1 values must still be supported by aliasing the property as a shorthand to 'text-orientation' as follows:",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/glyph-orientation-vertical",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#GlyphOrientationVerticalProperty",
+      "spec_url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-glyph-orientation-vertical",
       "deprecated": true,
       "standard_track": true,
       "animation": "discrete",
@@ -38331,7 +38331,7 @@
     },
     {
       "name": "hanging-punctuation",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#hanging-punctuation-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-hanging-punctuation",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -42351,7 +42351,7 @@
     },
     {
       "name": "hyphens",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#hyphens-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-hyphens",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -47047,7 +47047,7 @@
     },
     {
       "name": "isolation",
-      "spec_url": "https://www.w3.org/TR/2015/CR-compositing-1-20150113/#isolation",
+      "spec_url": "https://drafts.csswg.org/compositing-2/#propdef-isolation",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -51296,7 +51296,7 @@
     },
     {
       "name": "line-break",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#line-break-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-line-break",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -51316,7 +51316,7 @@
     {
       "name": "line-height",
       "description": "SVG uses the 'line-height' property to determine the amount of leading space which is added between lines in multi-line text (both for horizontal and vertical text). It is not applicable to text on a path.",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#LineHeightProperty",
+      "spec_url": "https://drafts.csswg.org/css-inline-3/#propdef-line-height",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -51410,7 +51410,7 @@
     },
     {
       "name": "margin-top",
-      "spec_url": "https://www.w3.org/TR/css-box-3/#propdef-margin-top",
+      "spec_url": "https://drafts.csswg.org/css-box-4/#propdef-margin-top",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -54951,7 +54951,7 @@
     },
     {
       "name": "max-width",
-      "spec_url": "https://www.w3.org/TR/css-sizing-3/#propdef-max-width",
+      "spec_url": "https://drafts.csswg.org/css-sizing-3/#propdef-max-width",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -55791,7 +55791,7 @@
     },
     {
       "name": "min-width",
-      "spec_url": "https://www.w3.org/TR/css-sizing-3/#propdef-min-width",
+      "spec_url": "https://drafts.csswg.org/css-sizing-3/#propdef-min-width",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -56633,7 +56633,7 @@
     },
     {
       "name": "object-fit",
-      "spec_url": "https://www.w3.org/TR/css3-images/#the-object-fit",
+      "spec_url": "https://drafts.csswg.org/css-images-4/#propdef-object-fit",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -56796,7 +56796,7 @@
     },
     {
       "name": "object-position",
-      "spec_url": "https://www.w3.org/TR/css3-images/#the-object-position",
+      "spec_url": "https://drafts.csswg.org/css-images-3/#propdef-object-position",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -60410,7 +60410,7 @@
       "name": "opacity",
       "description": "See the CSS Color Module Level 3 for the definition of 'opacity'. [css-color-3]",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/opacity",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/render.html#ObjectAndGroupOpacityProperties",
+      "spec_url": "https://drafts.csswg.org/css-color-4/#propdef-opacity",
       "standard_track": true,
       "animation": "additive",
       "presentation_attribute": "opacity",
@@ -62273,7 +62273,7 @@
     },
     {
       "name": "outline",
-      "spec_url": "https://www.w3.org/TR/css-ui-4/#propdef-outline",
+      "spec_url": "https://drafts.csswg.org/css-ui-4/#propdef-outline",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -62585,7 +62585,7 @@
     },
     {
       "name": "overflow-wrap",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#overflow-wrap-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-overflow-wrap",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -67566,7 +67566,7 @@
     },
     {
       "name": "position",
-      "spec_url": "https://www.w3.org/TR/css-position-3/#propdef-position",
+      "spec_url": "https://drafts.csswg.org/css-position-3/#propdef-position",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -75660,7 +75660,7 @@
     },
     {
       "name": "shape-outside",
-      "spec_url": "https://www.w3.org/TR/css-shapes/#shape-outside-property",
+      "spec_url": "https://drafts.csswg.org/css-shapes-1/#propdef-shape-outside",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -85799,7 +85799,7 @@
     },
     {
       "name": "tab-size",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#tab-size-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-tab-size",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -87498,7 +87498,7 @@
     },
     {
       "name": "text-align",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#text-align-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-text-align",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -87772,7 +87772,7 @@
     },
     {
       "name": "text-align-last",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#text-align-last-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-text-align-last",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -88012,7 +88012,7 @@
     },
     {
       "name": "text-combine-upright",
-      "spec_url": "https://www.w3.org/TR/css-writing-modes-3/#text-combine-upright",
+      "spec_url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-text-combine-upright",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -88147,7 +88147,7 @@
       "name": "text-decoration",
       "description": "Text in SVG can be decorated with an underline, overline, and/or strike-through. The position and style of the decoration is determined respectively by the 'text-decoration-line' and 'text-decoration-style' properties, or by the 'text-decoration' shorthand property as defined in the Line Decoration section of the CSS Text Decoration Module Level 3 [(css-text-decor-3)] specification.",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/text-decoration",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#TextDecorationProperties",
+      "spec_url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration",
       "standard_track": true,
       "animation": "discrete",
       "presentation_attribute": "text-decoration",
@@ -88469,7 +88469,7 @@
     {
       "name": "text-decoration-color",
       "description": "Text in SVG can be decorated with an underline, overline, and/or strike-through. The position and style of the decoration is determined respectively by the 'text-decoration-line' and 'text-decoration-style' properties, or by the 'text-decoration' shorthand property as defined in the Line Decoration section of the CSS Text Decoration Module Level 3 [(css-text-decor-3)] specification.",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#TextDecorationProperties",
+      "spec_url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-color",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -88482,7 +88482,7 @@
     {
       "name": "text-decoration-line",
       "description": "Text in SVG can be decorated with an underline, overline, and/or strike-through. The position and style of the decoration is determined respectively by the 'text-decoration-line' and 'text-decoration-style' properties, or by the 'text-decoration' shorthand property as defined in the Line Decoration section of the CSS Text Decoration Module Level 3 [(css-text-decor-3)] specification.",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#TextDecorationProperties",
+      "spec_url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-line",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -88706,7 +88706,7 @@
     {
       "name": "text-decoration-style",
       "description": "Text in SVG can be decorated with an underline, overline, and/or strike-through. The position and style of the decoration is determined respectively by the 'text-decoration-line' and 'text-decoration-style' properties, or by the 'text-decoration' shorthand property as defined in the Line Decoration section of the CSS Text Decoration Module Level 3 [(css-text-decor-3)] specification.",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#TextDecorationProperties",
+      "spec_url": "https://drafts.csswg.org/css-text-decor-4/#propdef-text-decoration-style",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -88725,7 +88725,7 @@
     },
     {
       "name": "text-indent",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#text-indent-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-text-indent",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -88858,7 +88858,7 @@
     },
     {
       "name": "text-justify",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#text-justify-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-text-justify",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -89051,7 +89051,7 @@
     },
     {
       "name": "text-orientation",
-      "spec_url": "https://www.w3.org/TR/css3-writing-modes/#text-orientation",
+      "spec_url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-text-orientation",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -89070,7 +89070,7 @@
       "name": "text-overflow",
       "description": "New in SVG 2. Added to allow user agents to handle text strings that overflow a predefined wrapping area in a more useful way. Aligns SVG and HTML/CSS text processing.",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/text-overflow",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#TextOverflowProperty",
+      "spec_url": "https://drafts.csswg.org/css-overflow-4/#propdef-text-overflow",
       "standard_track": true,
       "animation": "not_animatable",
       "presentation_attribute": null,
@@ -89696,7 +89696,7 @@
     },
     {
       "name": "text-transform",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#text-transform-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-text-transform",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -91792,7 +91792,7 @@
     },
     {
       "name": "transform-box",
-      "spec_url": "https://drafts.csswg.org/css-transforms/#transform-box",
+      "spec_url": "https://drafts.csswg.org/css-transforms-1/#propdef-transform-box",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -94908,7 +94908,7 @@
     },
     {
       "name": "vertical-align",
-      "spec_url": "https://drafts.csswg.org/css-inline/#transverse-alignment",
+      "spec_url": "https://drafts.csswg.org/css-inline-3/#propdef-vertical-align",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -96237,7 +96237,7 @@
     {
       "name": "white-space",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/white-space",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#white-space-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-white-space",
       "standard_track": true,
       "animation": "not_animatable",
       "presentation_attribute": null,
@@ -97929,7 +97929,7 @@
     },
     {
       "name": "will-change",
-      "spec_url": "https://drafts.csswg.org/css-will-change/#will-change",
+      "spec_url": "https://drafts.csswg.org/css-will-change-1/#propdef-will-change",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -98008,7 +98008,7 @@
     },
     {
       "name": "word-break",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#word-break-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-word-break",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -98291,7 +98291,7 @@
     },
     {
       "name": "word-wrap",
-      "spec_url": "https://www.w3.org/TR/css-text-3/#overflow-wrap-property",
+      "spec_url": "https://drafts.csswg.org/css-text-4/#propdef-word-wrap",
       "animation": "not_animatable",
       "presentation_attribute": null,
       "values": {
@@ -98310,7 +98310,7 @@
       "name": "writing-mode",
       "description": "The 'writing-mode' property gets defined by the CSS Writing Modes Module ([css-writing-modes-3]).",
       "mdn_url": "https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/writing-mode",
-      "spec_url": "https://w3c.github.io/svgwg/svg2-draft/text.html#WritingModeProperty",
+      "spec_url": "https://drafts.csswg.org/css-writing-modes-4/#propdef-writing-mode",
       "standard_track": true,
       "animation": "discrete",
       "presentation_attribute": "writing-mode",

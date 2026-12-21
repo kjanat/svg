@@ -192,6 +192,16 @@ impl GrammarProjectionInputs {
         self.css.property_syntax(name)
     }
 
+    /// The defining spec for the same property entry as `property_syntax`.
+    pub(crate) fn property_href(&self, name: &str) -> Option<&str> {
+        self.css
+            .properties
+            .get(name)?
+            .href
+            .as_deref()
+            .filter(|href| !href.is_empty())
+    }
+
     /// The published `@webref/css` value grammar for a CSS type, if any.
     pub(crate) fn type_syntax(&self, name: &str) -> Option<&str> {
         self.css.type_syntax(name)
@@ -205,7 +215,7 @@ impl GrammarProjectionInputs {
 
     #[cfg(test)]
     pub(crate) fn for_tests() -> Self {
-        let css = WebrefCssIndex::from_features(
+        let mut css = WebrefCssIndex::from_features(
             [(
                 "types",
                 vec![
@@ -223,6 +233,10 @@ impl GrammarProjectionInputs {
             )],
             [("opacity", "<number> | <percentage>")],
         );
+        let mut word_break = WebrefFeature::new("word-break", "normal | keep-hangul");
+        word_break.href =
+            Some("https://drafts.csswg.org/css-text-4/#propdef-word-break".to_owned());
+        css.properties.insert(word_break.name.clone(), word_break);
         Self {
             source: CatalogPackageSource {
                 name: WEBREF_CSS_PACKAGE.to_owned(),

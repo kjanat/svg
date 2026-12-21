@@ -1489,6 +1489,7 @@ impl Matcher<'_, '_> {
         }
         .ends(&arguments, 0, true)
         .contains(&values.len())
+            && (!function.name.eq_ignore_ascii_case("mesh-gradient") || rectangular_mesh(&values))
     }
 
     /// <https://drafts.csswg.org/css-sizing-4/#calc-size>
@@ -1660,6 +1661,28 @@ impl Matcher<'_, '_> {
         }
         out
     }
+}
+
+/// CSS Images 5 requires equal row widths beyond the per-row grammar.
+/// <https://drafts.csswg.org/css-images-5/#funcdef-mesh-gradient>
+fn rectangular_mesh(values: &[&ComponentValue<'_>]) -> bool {
+    // Nested functions are single components. The optional interpolation
+    // method contributes one extra comma before the first point.
+    let interpolation = values
+        .first()
+        .and_then(|value| value.ident())
+        .is_some_and(|ident| ident.eq_ignore_ascii_case("in"));
+    let mut widths = values
+        .split(|value| matches!(value, ComponentValue::Token(Token::Semicolon)))
+        .map(|row| {
+            row.split(|value| matches!(value, ComponentValue::Token(Token::Comma)))
+                .count()
+        });
+    let Some(first) = widths.next() else {
+        return false;
+    };
+    let expected = first - usize::from(interpolation);
+    widths.all(|width| width == expected)
 }
 
 /// The tree-counting functions, which "represent" an `<integer>` and so stand
@@ -3301,6 +3324,25 @@ mod tests {
                 "hue-rotate(red)",
                 "drop-shadow(red)",
                 "blur(linear-gradient(red, blue))",
+            ],
+        );
+    }
+
+    #[test]
+    fn mesh_gradient_rows_must_have_equal_widths() {
+        let mask = real("mask", None, "<mask-layer>#");
+        valid(
+            mask,
+            &[
+                "mesh-gradient(rgb(255, 0, 0), blue; white, black)",
+                "mesh-gradient(in srgb, red, blue; white, black)",
+            ],
+        );
+        invalid(
+            mask,
+            &[
+                "mesh-gradient(red, blue; white, black, green)",
+                "MESH-GRADIENT(in srgb, red, blue; white, black; red, blue, green)",
             ],
         );
     }
