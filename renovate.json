@@ -47,6 +47,18 @@
 	],
 	"packageRules": [
 		{
+			"description": "Generate the Deno import map from bun.lock instead of updating it directly.",
+			"matchManagers": ["deno"],
+			"matchFileNames": ["/^(?:\\.\\/)?import_map\\.json$/"],
+			"enabled": false
+		},
+		{
+			"description": "Bump the Bun catalog entries that supply generated import-map versions.",
+			"matchManagers": ["bun"],
+			"matchPackageNames": ["@mdn/browser-compat-data", "@types/bun", "web-features"],
+			"rangeStrategy": "bump"
+		},
+		{
 			"matchDatasources": ["crate"],
 			"matchUpdateTypes": ["minor", "patch"],
 			"groupName": "Rust dependencies",
