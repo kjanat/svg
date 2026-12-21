@@ -15,7 +15,7 @@
 // @ts-nocheck Deno
 
 import type { CompatEntry, SvgCompatOutput } from '#lib';
-import type { Out } from 'dreamcli';
+import type { Out } from '@kjanat/dreamcli';
 
 type BaselineBucket = 'widely' | 'newly' | 'limited' | 'unknown';
 
