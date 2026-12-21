@@ -1489,6 +1489,8 @@ impl Matcher<'_, '_> {
         }
         .ends(&arguments, 0, true)
         .contains(&values.len())
+            && (!function.name.eq_ignore_ascii_case("mesh-gradient")
+                || mesh_rows_are_equal(&values))
     }
 
     /// <https://drafts.csswg.org/css-sizing-4/#calc-size>
@@ -1727,6 +1729,38 @@ fn in_range(range: Range, value: &ComponentValue<'_>) -> bool {
         ) => range.contains(number.value),
         _ => true,
     }
+}
+
+/// Whether every row of a `mesh-gradient()` that matched its grammar has
+/// the same number of mesh points. "All rows must have an equal number of
+/// mesh points on them. If there is an inconsistent number of mesh points
+/// specified in the rows, the function is invalid."
+/// <https://drafts.csswg.org/css-images-5/#funcdef-mesh-gradient>
+///
+/// The grammar matches each row's `<mesh-point>#{2,}` on its own, so it cannot
+/// compare them. `values` are the function's top-level arguments: commas
+/// inside a nested function such as `rgb()` are not among them.
+fn mesh_rows_are_equal(values: &[&ComponentValue<'_>]) -> bool {
+    let mut rows = values
+        .split(|value| matches!(value, ComponentValue::Token(Token::Semicolon)))
+        .map(|row| {
+            row.iter()
+                .filter(|value| matches!(value, ComponentValue::Token(Token::Comma)))
+                .count()
+                + 1
+        });
+    let Some(first) = rows.next() else {
+        return true;
+    };
+    // The first row starts with the optional `<color-interpolation-method>`
+    // and its comma.
+    let first = match values.first() {
+        Some(ComponentValue::Token(Token::Ident(ident))) if ident.eq_ignore_ascii_case("in") => {
+            first - 1
+        }
+        _ => first,
+    };
+    rows.all(|points| points == first)
 }
 
 #[cfg(test)]
@@ -3301,6 +3335,35 @@ mod tests {
                 "hue-rotate(red)",
                 "drop-shadow(red)",
                 "blur(linear-gradient(red, blue))",
+            ],
+        );
+    }
+
+    // Claim: "All rows must have an equal number of mesh points on them. If
+    // there is an inconsistent number of mesh points specified in the rows,
+    // the function is invalid."
+    // https://drafts.csswg.org/css-images-5/#funcdef-mesh-gradient
+    #[test]
+    fn mesh_gradient_rows_must_be_equal() {
+        let mask = real("mask", None, "<mask-layer>#");
+        valid(
+            mask,
+            &[
+                "mesh-gradient(red, blue; green, yellow)",
+                "mesh-gradient(red, blue, white; green, yellow, black; red, red, red)",
+                "mesh-gradient(rgb(1, 2, 3), blue; green, hsl(0, 50%, 50%))",
+                "mesh-gradient(in oklab, red, blue; green, yellow)",
+                "mesh-gradient(in oklab, rgb(1, 2, 3), blue; green, yellow)",
+            ],
+        );
+        invalid(
+            mask,
+            &[
+                "mesh-gradient(red, blue; green, yellow, white)",
+                "mesh-gradient(red, blue, white; green, yellow)",
+                "mesh-gradient(in oklab, red, blue; green, yellow, white)",
+                "mesh-gradient(rgb(1, 2, 3), blue; green, yellow, white)",
+                "mesh-gradient(red, blue; green, yellow; red, blue, white)",
             ],
         );
     }

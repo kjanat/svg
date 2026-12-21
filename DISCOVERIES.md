@@ -212,6 +212,11 @@
   but no other function: `match_numeric` answers `Unknown` for any function,
   which once let `linear-gradient()` satisfy `<mask-layer>`'s `<position>`.
 
+- Webref carries grammar strings only, not prose validity rules.
+  `mesh-gradient()` matches each row's `<mesh-point>#{2,}` independently, so
+  ragged rows pass the grammar; CSS Images 5 makes them invalid in prose.
+  `css_grammar::mesh_rows_are_equal` checks this after the grammar match.
+
 - Typed attribute rules in tree-sitter-svg reject invalid values outright, so
   the value lint never sees them: `id="a b"`,
   `preserveAspectRatio="xMidYMid crop"` and `x="1 two"` parse as `ERROR` nodes.
