@@ -14,8 +14,8 @@
  */
 // @ts-nocheck Deno
 
-import { assertEquals, assertExists, assertStringIncludes } from '@std/assert';
 import { runCommand } from '@kjanat/dreamcli/testkit';
+import { assertEquals, assertExists, assertStringIncludes } from '@std/assert';
 
 import { dataCommand, schemaCommand } from '#cli';
 
