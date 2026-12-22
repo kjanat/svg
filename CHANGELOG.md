@@ -16,6 +16,8 @@ When bumping the workspace version after a catalog refresh:
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
 ### Added
 
 - Recognize CSS Images 5 `mesh-gradient()` and `freeform-gradient()` in
@@ -585,7 +587,8 @@ When bumping the workspace version after a catalog refresh:
   keyword and `text-decoration` now includes `blink`, cross-checked against the
   SVG 1.1 property index
 
-[Unreleased]: https://github.com/kjanat/svg/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/kjanat/svg/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/kjanat/svg/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/kjanat/svg/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kjanat/svg/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kjanat/svg/compare/v0.5.2...v0.6.0

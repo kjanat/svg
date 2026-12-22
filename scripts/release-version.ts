@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { carriers, workspaceVersion } from '../.github/actions/version-check/carriers.mjs';
+import { carriers } from '../.github/actions/version-check/carriers.mjs';
 
 // SemVer 2.0.0 grammar (https://semver.org/#is-there-a-suggested-regular-expression-regex-to-check-a-semver-string).
 const numeric = String.raw`0|[1-9]\d*`;
@@ -20,24 +20,16 @@ export function isSemanticVersion(version: string): boolean {
 export async function versionEdits(version: string): Promise<Map<string, string>> {
 	if (!isSemanticVersion(version)) throw new Error('Expected a semantic version');
 	const files = new Map<string, string>();
-	const cargo = await readFile('Cargo.toml', 'utf8');
-	workspaceVersion(cargo);
-	files.set('Cargo.toml', cargo.replace(/(\[workspace\.package\][\s\S]*?^version\s*=\s*")[^"]+(".*$)/m, `$1${version}$2`));
 	for (const carrier of carriers) {
-		let source;
-		try {
-			source = files.get(carrier.file) ?? await readFile(carrier.file, 'utf8');
-		} catch (error) {
-			if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') continue;
-			throw error;
+		const source = files.get(carrier.file) ?? await readFile(carrier.file, 'utf8');
+		const matches = [...source.matchAll(carrier.pattern)];
+		if (!matches.length) throw new Error(`Version pattern missing: ${carrier.file}`);
+		let updated = source;
+		for (const match of matches.reverse()) {
+			const span = match.indices?.groups?.version;
+			if (!span || span[0] === span[1]) throw new Error(`Version capture missing: ${carrier.file}`);
+			updated = updated.slice(0, span[0]) + version + updated.slice(span[1]);
 		}
-		let count = 0;
-		const updated = source.replace(carrier.pattern, (full: string, prior: string) => {
-			count++;
-			const start = full.lastIndexOf(prior);
-			return full.slice(0, start) + version + full.slice(start + prior.length);
-		});
-		if (!count) throw new Error(`Version pattern missing: ${carrier.file}`);
 		files.set(carrier.file, updated);
 	}
 	return files;
