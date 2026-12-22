@@ -10,8 +10,8 @@
    version). Beepboop derives the next version from the shared package
    manifests. The preparation workflow applies the stream's `versionFiles` rules
    from `.github/beepboop.json`, refreshes lockfiles, regenerates grammar
-   metadata, and runs `just verify` before submitting its version PR. Review the release notes and merge that PR
-   manually.
+   metadata, and runs `just verify` before submitting its version PR. Review the
+   release notes and merge that PR manually.
 3. Approve publication in Beepboop. `release.yml` checks GitHub's cryptographic
    verification of the exact release commit, then asks Beepboop to sign and
    publish its version tag.
