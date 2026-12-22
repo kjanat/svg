@@ -199,7 +199,13 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "node:22-bookworm-slim",
+				"platform": "linux/arm/v7",
+				"emulator": "arm"
+			}
 		},
 		{
 			"pkg": "linux-armv7-musleabihf",
@@ -215,7 +221,13 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "node:22-alpine",
+				"platform": "linux/arm/v7",
+				"emulator": "arm"
+			}
 		},
 		{
 			"pkg": "linux-ia32-gnu",
@@ -231,7 +243,12 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04-arm",
+				"container": "svg-runtime:i386",
+				"platform": "linux/386"
+			}
 		},
 		{
 			"pkg": "linux-ia32-musl",
@@ -247,7 +264,12 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "alpine:3.23",
+				"platform": "linux/386"
+			}
 		},
 		{
 			"pkg": "win32-ia32-msvc",
@@ -260,7 +282,11 @@
 			],
 			"runner": "windows-2025",
 			"build": "cargo",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "windows-2025",
+				"node": "22"
+			}
 		},
 		{
 			"pkg": "linux-riscv64-gnu",
@@ -276,7 +302,13 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "debian:forky-slim",
+				"platform": "linux/riscv64",
+				"emulator": "riscv64"
+			}
 		},
 		{
 			"pkg": "linux-ppc64-gnu",
@@ -292,7 +324,13 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "node:26-trixie-slim",
+				"platform": "linux/ppc64le",
+				"emulator": "ppc64le"
+			}
 		},
 		{
 			"pkg": "linux-s390x-gnu",
@@ -308,7 +346,13 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "node:26-trixie-slim",
+				"platform": "linux/s390x",
+				"emulator": "s390x"
+			}
 		},
 		{
 			"pkg": "freebsd-x64",
@@ -321,7 +365,11 @@
 			],
 			"runner": "ubuntu-26.04",
 			"build": "cross",
-			"tier": 2
+			"tier": 2,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"vmArch": "x86_64"
+			}
 		},
 		{
 			"pkg": "freebsd-arm64",
@@ -335,7 +383,11 @@
 			"runner": "ubuntu-26.04",
 			"build": "cross-build-std",
 			"tier": 3,
-			"experimental": true
+			"experimental": true,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"vmArch": "aarch64"
+			}
 		},
 		{
 			"pkg": "netbsd-x64",
@@ -349,7 +401,11 @@
 			"runner": "ubuntu-26.04",
 			"build": "cargo-cross-toolchain",
 			"tier": 3,
-			"experimental": true
+			"experimental": true,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"vmArch": "x86_64"
+			}
 		},
 		{
 			"pkg": "linux-loong64-gnu",
@@ -366,7 +422,12 @@
 			"runner": "ubuntu-26.04",
 			"build": "cross",
 			"tier": 3,
-			"experimental": true
+			"experimental": true,
+			"runtime": {
+				"runner": "ubuntu-26.04",
+				"container": "svg-runtime:loong64",
+				"platform": "linux/loong64"
+			}
 		}
 	]
 }

@@ -4,8 +4,6 @@ on:
     inputs:
       tag: { required: true, type: string }
       package-only: { required: false, default: false, type: boolean }
-  pull_request:
-  push: { branches: [master] }
   workflow_dispatch:
     inputs:
       tag: { description: Existing release tag (empty selects latest), required: false, type: string }

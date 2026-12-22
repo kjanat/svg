@@ -182,7 +182,7 @@
 					"minLength": 1
 				},
 				"runtime": {
-					"description": "Required runtime smoke environment. Omit for build-only targets; configured checks must pass before publication.",
+					"description": "Runtime smoke environment. Omit for build-only targets. Experimental targets are tested when an archive exists.",
 					"type": "object",
 					"required": [
 						"runner"
@@ -190,7 +190,29 @@
 					"properties": {
 						"container": {
 							"type": "string",
-							"pattern": "^node:[0-9]+-alpine$"
+							"pattern": "^(node:[0-9]+-(alpine|(bookworm|trixie)-slim)|debian:forky-slim|alpine:[0-9]+\\.[0-9]+|svg-runtime:(i386|loong64))$"
+						},
+						"emulator": {
+							"enum": [
+								"arm",
+								"ppc64le",
+								"riscv64",
+								"s390x"
+							]
+						},
+						"node": {
+							"type": "string",
+							"pattern": "^[0-9]+$"
+						},
+						"platform": {
+							"enum": [
+								"linux/386",
+								"linux/arm/v7",
+								"linux/loong64",
+								"linux/ppc64le",
+								"linux/riscv64",
+								"linux/s390x"
+							]
 						},
 						"runner": {
 							"examples": [
@@ -203,6 +225,12 @@
 							],
 							"type": "string",
 							"minLength": 1
+						},
+						"vmArch": {
+							"enum": [
+								"aarch64",
+								"x86_64"
+							]
 						}
 					},
 					"additionalProperties": false
@@ -275,7 +303,6 @@
 					"then": {
 						"description": "Only tier-3 targets may be marked experimental.",
 						"properties": {
-							"runtime": false,
 							"tier": {
 								"const": 3
 							}
