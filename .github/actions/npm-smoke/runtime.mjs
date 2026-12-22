@@ -17,7 +17,9 @@ export function run(command, args, options = {}) {
 
 export function checkedOutput(result, command, quiet = false) {
 	if (result.error || result.status !== 0) {
-		throw new Error(`${command} failed (${result.status}): ${result.error?.message ?? ''}\n${result.stdout ?? ''}\n${result.stderr ?? ''}`);
+		throw new Error(
+			`${command} failed (${result.signal ?? result.status}): ${result.error?.message ?? ''}\n${result.stdout ?? ''}\n${result.stderr ?? ''}`,
+		);
 	}
 	if (quiet && (result.stderr ?? '').trim() !== '') throw new Error(`${command} wrote to stderr:\n${result.stderr}`);
 	return result.stdout.trim();
@@ -88,7 +90,10 @@ export function runtimeMatrix(manifest) {
 		if (container) {
 			assert.equal(os, 'linux', 'Container runtime must target Linux');
 			const alpine = /^(?:node:\d+-alpine|alpine:\d+\.\d+)$/.test(container);
-			assert(alpine || /^(?:node:\d+-(?:bookworm|trixie)-slim|debian:forky-slim|svg-runtime:loong64)$/.test(container), 'Unsupported runtime container');
+			assert(
+				alpine || /^(?:node:\d+-(?:bookworm|trixie)-slim|debian:forky-slim|svg-runtime:loong64)$/.test(container),
+				'Unsupported runtime container',
+			);
 			assert(target.libc?.includes(alpine ? 'musl' : 'glibc'), 'Container libc does not match target');
 		}
 		if (platform || emulator) assert(container, 'An emulated runtime needs a container');
@@ -148,11 +153,17 @@ export function inventory(manifest, root, tag) {
 		if (!target.experimental) assert(built && packaged, `Required target not built/packaged: ${target.pkg}`);
 		const packageOutcome = rejected.has(target.pkg)
 			? 'archive rejected'
-			: packaged ? 'present' : built ? 'archive present, packaging incomplete' : 'not built';
+			: packaged
+			? 'present'
+			: built
+			? 'archive present, packaging incomplete'
+			: 'not built';
 		return `| ${target.pkg} | ${built ? 'archive verified' : 'not built'} | ${packageOutcome} | not run | not run | ${
 			target.runtime
 				? target.experimental ? 'experimental, runtime required if built' : 'required runtime gate'
-				: target.experimental ? 'experimental, non-blocking build only' : 'build only'
+				: target.experimental
+				? 'experimental, non-blocking build only'
+				: 'build only'
 		} |`;
 	}).join('\n');
 }

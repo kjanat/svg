@@ -117,9 +117,9 @@ published binaries and runs the normal runtime checks before publishing to the
   `distribution/npm/facade/lib/` holds the shared binary-resolver used by every
   facade.
 
-Tier 3 builds are experimental and can fail without blocking a release. If
-they produce an archive, its npm packages must pass the same runtime checks
-as tier 1/2 packages.
+Tier 3 builds are experimental and can fail without blocking a release. If they
+produce an archive, its npm packages must pass the same runtime checks as tier
+1/2 packages.
 
 Cross jobs install their tools from `mise.release.toml`. `Cross.toml` pins the
 FreeBSD ARM64 and LoongArch GNU container images. FreeBSD ARM64 loads the shared
@@ -138,15 +138,15 @@ backfills, also runs the checks before either the grammar or platform
 publication wave. Failure prevents subsequent facade, alias, and bundle
 publication.
 
-| Targets                | Runtime environment                                          | Required         |
-| ---------------------- | ------------------------------------------------------------ | ---------------- |
-| Linux GNU x64 / ARM64  | Native Ubuntu runners                                        | Yes              |
-| Linux musl x64 / ARM64 | Official Node Alpine containers on matching Ubuntu runners   | Yes              |
-| macOS x64 / ARM64      | Native Intel / Apple Silicon runners                         | Yes              |
-| Windows x64 / ARM64    | Native Windows runners with matching Node architecture       | Yes              |
-| Windows x86            | Windows x64 runner with 32-bit Node 22                       | Yes              |
-| Other Linux targets    | Matching-architecture containers, with QEMU where needed     | If built for tier 3; otherwise yes |
-| FreeBSD / NetBSD       | Matching BSD guests                                          | If built for tier 3; otherwise yes |
+| Targets                | Runtime environment                                        | Required                           |
+| ---------------------- | ---------------------------------------------------------- | ---------------------------------- |
+| Linux GNU x64 / ARM64  | Native Ubuntu runners                                      | Yes                                |
+| Linux musl x64 / ARM64 | Official Node Alpine containers on matching Ubuntu runners | Yes                                |
+| macOS x64 / ARM64      | Native Intel / Apple Silicon runners                       | Yes                                |
+| Windows x64 / ARM64    | Native Windows runners with matching Node architecture     | Yes                                |
+| Windows x86            | Windows x64 runner with 32-bit Node 22                     | Yes                                |
+| Other Linux targets    | Matching-architecture containers, with QEMU where needed   | If built for tier 3; otherwise yes |
+| FreeBSD / NetBSD       | Matching BSD guests                                        | If built for tier 3; otherwise yes |
 
 The `dist` artifact contains a tarred `dist/` and `downloads/`: the npm package
 trees, Bun-packed `.tgz` files, and original release archives with checksums.
@@ -171,15 +171,17 @@ Checks verify:
   not install an incompatible platform package.
 
 The producer summary distinguishes **not built**, **archive rejected** during
-packaging, and **archive present, packaging incomplete**. It leaves **installed** and
-**executed** as `not run`. Each runtime job records its own separate stages and
-retains a JSON report for 14 days. Failed, absent, skipped, or unconfigured
-checks never count as successful runtime execution. These are startup/version
-checks, not a claim of full application testing on every platform.
+packaging, and **archive present, packaging incomplete**. It leaves
+**installed** and **executed** as `not run`. Each runtime job records its own
+separate stages and retains a JSON report for 14 days. Failed, absent, skipped,
+or unconfigured checks never count as successful runtime execution. These are
+startup/version checks, not a claim of full application testing on every
+platform.
 
 PR runtime validation builds npm trees from the latest published release's
-binaries using current templates, then transfers them to the matching environments.
-This validates packaging and execution without claiming a new binary build.
+binaries using current templates, then transfers them to the matching
+environments. This validates packaging and execution without claiming a new
+binary build.
 
 For an existing release whose old `dist` artifact lacks the original archives,
 dispatch `runtime-smoke-ci.yml` from the updated default branch with its `tag`

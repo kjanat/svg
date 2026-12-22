@@ -34,6 +34,11 @@ let activeStage = 'built';
 let commands = 0;
 let registry;
 let registryUrl;
+let npmCli;
+
+function npm(args, options) {
+	return npmCli ? run(process.execPath, [npmCli, ...args], options) : runCommand('npm', args, options);
+}
 
 function checkVersion(label, command, args) {
 	assertVersion(runCommand(command, [...args, '--version'], { quiet: true }), version, label);
@@ -71,7 +76,7 @@ function install(label, packages, commandsFrom) {
 	const app = join(scratch, label);
 	mkdirSync(app);
 	writeFileSync(join(app, 'package.json'), JSON.stringify({ name: `smoke-${label}`, private: true, version: '0.0.0' }));
-	runCommand('npm', [
+	npm([
 		'install',
 		'--no-audit',
 		'--no-fund',
@@ -131,6 +136,15 @@ try {
 	if (manifest.bundle) packedPackage(manifest.bundle.name, packageDirectory(manifest.bundle.name));
 	evidence.packaged = 'verified';
 	activeStage = 'installed';
+	if (process.env.SMOKE_NPM_VERSION) {
+		const tooling = join(scratch, 'tooling');
+		const npmVersion = process.env.SMOKE_NPM_VERSION;
+		assert(/^\d+\.\d+\.\d+$/.test(npmVersion), 'Expected an exact npm version');
+		npm(['install', '--prefix', tooling, '--no-audit', '--no-fund', '--ignore-scripts', '--cache', join(scratch, 'cache'), `npm@${npmVersion}`]);
+		npmCli = join(tooling, 'node_modules', 'npm', 'bin', 'npm-cli.js');
+		assert.equal(npm(['--version']), npmVersion);
+	}
+	console.log(`Installing with npm ${npm(['--version'])} on Node ${process.version}`);
 	const packages = {};
 	for (const entry of readdirSync(join(root, 'dist'), { withFileTypes: true })) {
 		if (!entry.isDirectory()) continue;
