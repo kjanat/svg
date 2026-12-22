@@ -68,15 +68,15 @@ jobs:
           RUNTIME_CONTAINER: ${{ matrix.container }}
           RUNTIME_PLATFORM: ${{ matrix.platform }}
         run: |
-          packages=(arch-test debian-archive-keyring mmdebstrap)
+          packages=(arch-test debian-archive-keyring mmdebstrap qemu-user-binfmt)
           case "${RUNTIME_PLATFORM}" in
             linux/386) arch=i386; suite=forky ;;
-            linux/loong64) arch=loong64; suite=sid; packages+=(qemu-user-binfmt) ;;
+            linux/loong64) arch=loong64; suite=sid ;;
             *) exit 1 ;;
           esac
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends "${packages[@]}"
-          if [[ "${arch}" == loong64 ]]; then sudo systemctl restart systemd-binfmt.service; fi
+          sudo systemctl restart systemd-binfmt.service
           sudo mmdebstrap --architectures="${arch}" --variant=minbase --include=nodejs,npm \
             --keyring=/usr/share/keyrings/debian-archive-keyring.gpg "${suite}" \
             "${RUNNER_TEMP}/svg-runtime.tar" https://deb.debian.org/debian

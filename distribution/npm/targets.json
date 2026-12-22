@@ -245,7 +245,7 @@
 			"build": "cross",
 			"tier": 2,
 			"runtime": {
-				"runner": "ubuntu-26.04",
+				"runner": "ubuntu-26.04-arm",
 				"container": "svg-runtime:i386",
 				"platform": "linux/386"
 			}
