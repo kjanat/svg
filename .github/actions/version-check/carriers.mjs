@@ -1,6 +1,6 @@
 // @ts-check
 // The Beepboop configuration is the source of truth for release versions in
-// the delegated preparation workflow and the local version check.
+// the local release script and version check.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
@@ -8,7 +8,8 @@ import { fileURLToPath, URL } from 'node:url';
 /**
  * @typedef {object} Carrier
  * @property {string} file Repo-relative path.
- * @property {RegExp} pattern First capture group is the version.
+ * @property {RegExp} pattern Named version capture.
+ * @property {(version: string) => string} value
  */
 
 /** @type {{ streams: { main: { versionFiles: { path: string; format: string; pattern?: string; template?: string }[] } } }} */
@@ -18,10 +19,16 @@ const configuration = JSON.parse(readFileSync(fileURLToPath(new URL('../../beepb
 export const carriers = configuration.streams.main.versionFiles.flatMap(rule => {
 	// Beepboop rotates the changelog during publication.
 	if (rule.format === 'keep-a-changelog') return [];
-	if (rule.format !== 'text' || !rule.pattern || (rule.template !== undefined && rule.template !== '{version}')) {
-		throw new Error(`Unsupported delegated version file rule: ${rule.path}`);
+	const template = rule.template ?? '{version}';
+	const component = ['{major}', '{minor}', '{patch}'].indexOf(template);
+	if (rule.format !== 'text' || !rule.pattern || (template !== '{version}' && component < 0)) {
+		throw new Error(`Unsupported version file rule: ${rule.path}`);
 	}
-	return [{ file: rule.path, pattern: new RegExp(rule.pattern, 'dgmu') }];
+	return [{
+		file: rule.path,
+		pattern: new RegExp(rule.pattern, 'dgmu'),
+		value: version => component < 0 ? version : version.split(/[.+-]/, 3)[component],
+	}];
 });
 
 /**

@@ -236,6 +236,78 @@
           "path": "grammars/tree-sitter-svg-transform/pom.xml",
           "format": "text",
           "pattern": "<artifactId>jtreesitter-svg(?:-[\\w-]+)?</artifactId>\\s*<name>[^<]+</name>\\s*<version>(?<version>[^<\\r\\n]+)</version>"
+        },
+        {
+          "path": "grammars/tree-sitter-svg/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.major_version = (?<version>[0-9]+),$",
+          "template": "{major}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.minor_version = (?<version>[0-9]+),$",
+          "template": "{minor}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.patch_version = (?<version>[0-9]+),$",
+          "template": "{patch}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.major_version = (?<version>[0-9]+),$",
+          "template": "{major}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.minor_version = (?<version>[0-9]+),$",
+          "template": "{minor}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.patch_version = (?<version>[0-9]+),$",
+          "template": "{patch}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.major_version = (?<version>[0-9]+),$",
+          "template": "{major}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.minor_version = (?<version>[0-9]+),$",
+          "template": "{minor}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.patch_version = (?<version>[0-9]+),$",
+          "template": "{patch}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.major_version = (?<version>[0-9]+),$",
+          "template": "{major}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.minor_version = (?<version>[0-9]+),$",
+          "template": "{minor}"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/src/parser.c",
+          "format": "text",
+          "pattern": "^ +\\.patch_version = (?<version>[0-9]+),$",
+          "template": "{patch}"
         }
       ],
       "mustPublish": [
@@ -406,7 +478,7 @@
       },
       "credentials": ["crates-io", "npm-token"],
       "prepare": {
-        "strategy": "workflow",
+        "strategy": "managed",
         "versionLands": "via-version-pr",
         "versionPrMerge": "manual",
         "workflow": {

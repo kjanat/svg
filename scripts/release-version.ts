@@ -28,7 +28,7 @@ export async function versionEdits(version: string): Promise<Map<string, string>
 		for (const match of matches.reverse()) {
 			const span = match.indices?.groups?.version;
 			if (!span || span[0] === span[1]) throw new Error(`Version capture missing: ${carrier.file}`);
-			updated = updated.slice(0, span[0]) + version + updated.slice(span[1]);
+			updated = updated.slice(0, span[0]) + carrier.value(version) + updated.slice(span[1]);
 		}
 		files.set(carrier.file, updated);
 	}
