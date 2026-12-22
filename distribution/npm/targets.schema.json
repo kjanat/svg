@@ -190,7 +190,7 @@
 					"properties": {
 						"container": {
 							"type": "string",
-							"pattern": "^(node:[0-9]+-(alpine|(bookworm|trixie)-slim)|debian:forky-slim|alpine:[0-9]+\\.[0-9]+|svg-runtime:loong64)$"
+							"pattern": "^(node:[0-9]+-(alpine|(bookworm|trixie)-slim)|debian:forky-slim|alpine:[0-9]+\\.[0-9]+|svg-runtime:(i386|loong64))$"
 						},
 						"emulator": {
 							"enum": [
