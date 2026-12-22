@@ -87,6 +87,157 @@
         "pkg:npm/%40kjanat/svg-toolkit"
       ],
       "versionScope": "one-for-stream",
+      "versionFiles": [
+        {
+          "path": "CHANGELOG.md",
+          "format": "keep-a-changelog"
+        },
+        {
+          "path": "Cargo.toml",
+          "format": "text",
+          "pattern": "^\\[workspace\\.package\\][^\\[]*?^version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "Cargo.toml",
+          "format": "text",
+          "pattern": "= \\{ package = \"(?:svg-|tree-sitter-svg)[\\w-]*\",[^}\\r\\n]*?version = \"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "editors/zed-svg/extension.toml",
+          "format": "text",
+          "pattern": "^version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "tree-sitter.json",
+          "format": "text",
+          "pattern": "\"metadata\"\\s*:\\s*\\{\\s*\"version\"\\s*:\\s*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg/package.json",
+          "format": "text",
+          "pattern": "^[ \\t]*\"version\"\\s*:\\s*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg/CMakeLists.txt",
+          "format": "text",
+          "pattern": "^[ \\t]*VERSION[ \\t]+\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg/Makefile",
+          "format": "text",
+          "pattern": "^VERSION[ \\t]*:=[ \\t]*(?<version>[^\\r\\n]+)"
+        },
+        {
+          "path": "grammars/tree-sitter-svg/pyproject.toml",
+          "format": "text",
+          "pattern": "^version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg/build.zig.zon",
+          "format": "text",
+          "pattern": "^[ \\t]*\\.version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg/pom.xml",
+          "format": "text",
+          "pattern": "<artifactId>jtreesitter-svg(?:-[\\w-]+)?</artifactId>\\s*<name>[^<]+</name>\\s*<version>(?<version>[^<\\r\\n]+)</version>"
+        },
+        {
+          "path": "grammars/tree-sitter-svg/tree-sitter.json",
+          "format": "text",
+          "pattern": "\"metadata\"\\s*:\\s*\\{\\s*\"version\"\\s*:\\s*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/package.json",
+          "format": "text",
+          "pattern": "^[ \\t]*\"version\"\\s*:\\s*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/CMakeLists.txt",
+          "format": "text",
+          "pattern": "^[ \\t]*VERSION[ \\t]+\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/Makefile",
+          "format": "text",
+          "pattern": "^VERSION[ \\t]*:=[ \\t]*(?<version>[^\\r\\n]+)"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/pyproject.toml",
+          "format": "text",
+          "pattern": "^version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/build.zig.zon",
+          "format": "text",
+          "pattern": "^[ \\t]*\\.version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-paint/pom.xml",
+          "format": "text",
+          "pattern": "<artifactId>jtreesitter-svg(?:-[\\w-]+)?</artifactId>\\s*<name>[^<]+</name>\\s*<version>(?<version>[^<\\r\\n]+)</version>"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/package.json",
+          "format": "text",
+          "pattern": "^[ \\t]*\"version\"\\s*:\\s*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/CMakeLists.txt",
+          "format": "text",
+          "pattern": "^[ \\t]*VERSION[ \\t]+\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/Makefile",
+          "format": "text",
+          "pattern": "^VERSION[ \\t]*:=[ \\t]*(?<version>[^\\r\\n]+)"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/pyproject.toml",
+          "format": "text",
+          "pattern": "^version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/build.zig.zon",
+          "format": "text",
+          "pattern": "^[ \\t]*\\.version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-path/pom.xml",
+          "format": "text",
+          "pattern": "<artifactId>jtreesitter-svg(?:-[\\w-]+)?</artifactId>\\s*<name>[^<]+</name>\\s*<version>(?<version>[^<\\r\\n]+)</version>"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/package.json",
+          "format": "text",
+          "pattern": "^[ \\t]*\"version\"\\s*:\\s*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/CMakeLists.txt",
+          "format": "text",
+          "pattern": "^[ \\t]*VERSION[ \\t]+\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/Makefile",
+          "format": "text",
+          "pattern": "^VERSION[ \\t]*:=[ \\t]*(?<version>[^\\r\\n]+)"
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/pyproject.toml",
+          "format": "text",
+          "pattern": "^version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/build.zig.zon",
+          "format": "text",
+          "pattern": "^[ \\t]*\\.version[ \\t]*=[ \\t]*\"(?<version>[^\"\\r\\n]+)\""
+        },
+        {
+          "path": "grammars/tree-sitter-svg-transform/pom.xml",
+          "format": "text",
+          "pattern": "<artifactId>jtreesitter-svg(?:-[\\w-]+)?</artifactId>\\s*<name>[^<]+</name>\\s*<version>(?<version>[^<\\r\\n]+)</version>"
+        }
+      ],
       "mustPublish": [
         "pkg:cargo/svg-data",
         "pkg:cargo/svg-tree",

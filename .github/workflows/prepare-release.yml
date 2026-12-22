@@ -33,7 +33,7 @@ jobs:
           - uses: denoland/setup-deno@v2
           - uses: kjanat/setup-zig@v3
             with: { version: 0.16.0 }
-      - name: Raise every version carrier
+      - name: Apply configured version files
         env: { RELEASE_VERSION: "${{ fromJSON(steps.begin.outputs.context).version }}" }
         run: bun scripts/release-version.ts "${RELEASE_VERSION}"
 
@@ -65,6 +65,6 @@ jobs:
             Prepare v${{ fromJSON(steps.begin.outputs.context).version }} with coordinated manifests, lockfiles and generated grammar metadata.
 
             TODO:
-            - [ ] Update `CHANGELOG.md`
+            - [ ] Review `CHANGELOG.md` before merging
 
             **Merging publishes** the release *once its checks pass*.

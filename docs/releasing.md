@@ -8,9 +8,9 @@
    catalog offline; `just check-grammars` checks that output without rewriting.
 2. Start version preparation with `beepboop release minor` (or an explicit
    version). Beepboop derives the next version from the shared package
-   manifests. The preparation workflow updates every version carrier and
-   lockfile, regenerates grammar metadata, and runs `just verify` before
-   submitting its version PR. Review the release notes and merge that PR
+   manifests. The preparation workflow applies the stream's `versionFiles` rules
+   from `.github/beepboop.json`, refreshes lockfiles, regenerates grammar
+   metadata, and runs `just verify` before submitting its version PR. Review the release notes and merge that PR
    manually.
 3. Approve publication in Beepboop. `release.yml` checks GitHub's cryptographic
    verification of the exact release commit, then asks Beepboop to sign and
@@ -20,11 +20,16 @@
    artifacts, and runs the distributed runtime checks. Successful validation
    publishes the GitHub release and starts the npm and crates.io publishers.
 
-For a manually prepared release PR, update the shared carriers in
-`.github/actions/version-check/carriers.mjs`, refresh the lockfiles, run
+For a manually prepared release PR, apply the same `versionFiles` rules with
+`bun scripts/release-version.ts <version>`, refresh the lockfiles, run
 `just generate-grammars` and `just verify`, and include its changelog section.
 `scripts/release-prepare.ts` remains a local convenience that also commits and
 creates a signed tag; use it only when preparing a local tag is intended.
+
+Preparation remains delegated to the repository workflow: Beepboop's managed
+submission currently accepts planned version edits and lockfiles, but not the
+regenerated parser sources. CI checks the same configured version files;
+Beepboop handles the `keep-a-changelog` rule during publication.
 
 ### Beepboop activation
 
