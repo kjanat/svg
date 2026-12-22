@@ -27,7 +27,7 @@ jobs:
     name: runtime ${{ matrix.pkg }}
     needs: matrix
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy: { fail-fast: false, matrix: { include: "${{ fromJSON(needs.matrix.outputs.include) }}" } }
     env:
       RELEASE_TAG: ${{ inputs.tag }}
@@ -40,26 +40,74 @@ jobs:
           sparse-checkout: ".github/actions\ndistribution/npm/targets.json\ndistribution/npm/facade\npackage.json"
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with: { node-version-file: package.json, architecture: "${{ matrix.arch }}", package-manager-cache: false }
+        with:
+          node-version-file: package.json
+          node-version: ${{ matrix.node }}
+          architecture: ${{ matrix.container == '' && matrix.vmArch == '' && matrix.arch || '' }}
+          package-manager-cache: false
       - name: download and extract producer dist artifact
         uses: $/.github/actions/dist-artifact
         with: { run-id: "${{ inputs.run-id }}", token: "${{ github.token }}" }
+      - name: check whether an experimental archive was built
+        id: availability
+        run: node .github/actions/npm-smoke/runtime.mjs availability
       - name: native archive and npm install smoke
-        if: matrix.container == ''
+        if: steps.availability.outputs.skip == 'false' && matrix.container == '' && matrix.vmArch == ''
         uses: $/.github/actions/npm-smoke
         with: { tag: "${{ inputs.tag }}", host-pkg: "${{ matrix.pkg }}" }
-      - name: musl archive and npm install smoke in Alpine
-        if: matrix.container != ''
+      - name: enable emulation for the target CPU
+        if: steps.availability.outputs.skip == 'false' && matrix.emulator != ''
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with: { platforms: "${{ matrix.emulator }}" }
+      - name: bootstrap Debian LoongArch runtime
+        if: steps.availability.outputs.skip == 'false' && matrix.platform == 'linux/loong64'
         shell: bash
-        env: { RUNTIME_CONTAINER: "${{ matrix.container }}" }
         run: |
-          docker run --rm --volume "${PWD}:/work" --workdir /work \
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends debian-archive-keyring mmdebstrap qemu-user-binfmt
+          sudo systemctl restart systemd-binfmt.service
+          sudo mmdebstrap --architectures=loong64 --variant=minbase --include=nodejs,npm \
+            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg sid \
+            "${RUNNER_TEMP}/loong64.tar" https://deb.debian.org/debian
+          docker import --platform linux/loong64 "${RUNNER_TEMP}/loong64.tar" svg-runtime:loong64
+      - name: archive and npm install smoke in target Linux container
+        if: steps.availability.outputs.skip == 'false' && matrix.container != ''
+        shell: bash
+        env:
+          RUNTIME_CONTAINER: ${{ matrix.container }}
+          RUNTIME_PLATFORM: ${{ matrix.platform }}
+        run: |
+          platform=()
+          if [[ -n "${RUNTIME_PLATFORM}" ]]; then platform=(--platform "${RUNTIME_PLATFORM}"); fi
+          docker run --rm "${platform[@]}" --volume "${PWD}:/work" --workdir /work \
             --volume "${GITHUB_STEP_SUMMARY}:/step-summary" --env GITHUB_STEP_SUMMARY=/step-summary \
-            --env RELEASE_TAG --env HOST_PKG \
+            --env RELEASE_TAG --env HOST_PKG --env RUNTIME_CONTAINER \
             "${RUNTIME_CONTAINER}" sh -ec \
-            'node .github/actions/npm-smoke/run.mjs'
+            'case "$RUNTIME_CONTAINER" in
+              debian:*) apt-get update; apt-get install -y --no-install-recommends nodejs npm ;;
+              alpine:*) apk add --no-cache nodejs npm ;;
+            esac
+            exec node .github/actions/npm-smoke/run.mjs'
+      - name: archive and npm install smoke in FreeBSD
+        if: steps.availability.outputs.skip == 'false' && matrix.os == 'freebsd'
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: '15'
+          arch: ${{ matrix.vmArch }}
+          envs: RELEASE_TAG HOST_PKG
+          prepare: pkg install -y npm
+          run: node .github/actions/npm-smoke/run.mjs
+      - name: archive and npm install smoke in NetBSD
+        if: steps.availability.outputs.skip == 'false' && matrix.os == 'netbsd'
+        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1
+        with:
+          release: '10'
+          arch: ${{ matrix.vmArch }}
+          envs: RELEASE_TAG HOST_PKG
+          prepare: pkgin -y install nodejs
+          run: node .github/actions/npm-smoke/run.mjs
       - name: report checks that could not start
-        if: always()
+        if: always() && steps.availability.outputs.skip != 'true'
         shell: node {0}
         run: |
           const fs = require('node:fs');
@@ -67,7 +115,7 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${process.env.HOST_PKG}: runtime not completed; see failed or cancelled steps.\n`);
           }
       - name: preserve runtime evidence
-        if: always()
+        if: always() && steps.availability.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.report-prefix }}-${{ matrix.pkg }}

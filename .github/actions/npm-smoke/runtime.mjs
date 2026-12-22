@@ -79,16 +79,34 @@ export function runtimeMatrix(manifest) {
 	const configured = manifest.targets.filter(t => t.runtime);
 	assert(configured.length > 0, 'No required runtime environments configured');
 	return configured.map(target => {
-		assert(!target.experimental, `${target.pkg}: experimental targets must remain build-only`);
 		assert.equal(target.os.length, 1, `${target.pkg}: runtime OS must be unambiguous`);
 		assert.equal(target.cpu.length, 1, `${target.pkg}: runtime architecture must be unambiguous`);
 		assert(target.runtime.runner, `${target.pkg}: runtime runner missing`);
-		if (target.runtime.container) {
-			assert(/^node:\d+-alpine$/.test(target.runtime.container), 'Runtime container must be an official Node Alpine image');
-			assert(target.os.includes('linux') && target.libc?.includes('musl'), 'Alpine runtime must target Linux musl');
+		const { runner, container = '', platform = '', emulator = '', node = '', vmArch = '' } = target.runtime;
+		const [os] = target.os;
+		const [cpu] = target.cpu;
+		if (container) {
+			assert.equal(os, 'linux', 'Container runtime must target Linux');
+			const alpine = /^(?:node:\d+-alpine|alpine:\d+\.\d+)$/.test(container);
+			assert(alpine || /^(?:node:\d+-(?:bookworm|trixie)-slim|debian:forky-slim|svg-runtime:loong64)$/.test(container), 'Unsupported runtime container');
+			assert(target.libc?.includes(alpine ? 'musl' : 'glibc'), 'Container libc does not match target');
 		}
-		if (target.libc?.includes('musl')) assert(target.runtime.container, 'musl requires an actual musl container');
-		return { pkg: target.pkg, target: target.rust, runner: target.runtime.runner, arch: target.cpu[0], container: target.runtime.container ?? '' };
+		if (platform || emulator) assert(container, 'An emulated runtime needs a container');
+		if (target.libc?.includes('musl')) assert(container, 'musl requires an actual musl container');
+		if (vmArch) assert(os === 'freebsd' || os === 'netbsd', 'VM runtime must target BSD');
+		return {
+			pkg: target.pkg,
+			target: target.rust,
+			runner,
+			os,
+			arch: cpu === 'ia32' ? 'x86' : cpu,
+			container,
+			platform,
+			emulator,
+			node,
+			vmArch,
+			experimental: target.experimental === true,
+		};
 	});
 }
 
@@ -113,6 +131,8 @@ export function verifyChecksum(archive) {
 
 export function inventory(manifest, root, tag) {
 	const version = expectedVersion(tag);
+	const rejectionReport = join(root, 'dist', 'rejected-archives.json');
+	const rejected = new Set(existsSync(rejectionReport) ? readJson(rejectionReport) : []);
 	return manifest.targets.map(target => {
 		const archive = archivePath(join(root, 'downloads'), tag, target);
 		const built = existsSync(archive);
@@ -126,8 +146,13 @@ export function inventory(manifest, root, tag) {
 			return existsSync(join(root, 'dist', `${facade.pkg}-${target.pkg}`, 'bin', `${facade.bin}${target.os.includes('win32') ? '.exe' : ''}`));
 		});
 		if (!target.experimental) assert(built && packaged, `Required target not built/packaged: ${target.pkg}`);
-		return `| ${target.pkg} | ${built ? 'archive verified' : 'absent'} | ${packaged ? 'present' : 'absent'} | not run | not run | ${
-			target.runtime ? 'required runtime gate' : target.experimental ? 'experimental, non-blocking build only' : 'build only'
+		const packageOutcome = rejected.has(target.pkg)
+			? 'archive rejected'
+			: packaged ? 'present' : built ? 'archive present, packaging incomplete' : 'not built';
+		return `| ${target.pkg} | ${built ? 'archive verified' : 'not built'} | ${packageOutcome} | not run | not run | ${
+			target.runtime
+				? target.experimental ? 'experimental, runtime required if built' : 'required runtime gate'
+				: target.experimental ? 'experimental, non-blocking build only' : 'build only'
 		} |`;
 	}).join('\n');
 }
@@ -145,6 +170,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 		const include = JSON.stringify(runtimeMatrix(manifest));
 		console.log(include);
 		if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `include=${include}\n`);
+	} else if (mode === 'availability') {
+		const target = targetFor(manifest, process.env.HOST_PKG);
+		const archive = archivePath(join(root, 'downloads'), process.env.RELEASE_TAG, target);
+		const skip = target.experimental === true && !existsSync(archive);
+		if (skip) summary(`${target.pkg}: not built; no runtime check attempted.`);
+		appendFileSync(process.env.GITHUB_OUTPUT, `skip=${skip}\n`);
 	} else if (mode === 'inventory') {
 		summary(
 			`### Distribution evidence: ${process.env.RELEASE_TAG}\n\nBuilt records producer archive evidence, not a native execution.\n\n`
@@ -152,6 +183,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 				+ inventory(manifest, root, process.env.RELEASE_TAG),
 		);
 	} else {
-		throw new Error('Expected matrix or inventory');
+		throw new Error('Expected matrix, availability, or inventory');
 	}
 }

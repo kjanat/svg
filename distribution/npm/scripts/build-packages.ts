@@ -524,6 +524,7 @@ async function extractTargetBinaries(
 	matrix: Matrix,
 	target: Target,
 	opts: BuildOptions,
+	rejectedArchives: string[],
 ): Promise<Map<string, Buffer> | null> {
 	const tarball = tarballPath(opts.downloadsDir, opts.version, target);
 	const maySkip = opts.skipMissing || target.tier === 3 || opts.local;
@@ -537,7 +538,12 @@ async function extractTargetBinaries(
 			return await extractBinariesFromTarball(tarball, matrix.binaries);
 		}
 		if (maySkip) {
-			console.warn(`skipping ${target.pkg}: ${errorCode(error) ?? errorMessage(error)}`);
+			if (errorCode(error) === 'ENOENT') {
+				console.warn(`skipping ${target.pkg}: archive not built or downloaded`);
+			} else {
+				rejectedArchives.push(target.pkg);
+				console.warn(`skipping ${target.pkg}: archive rejected: ${errorMessage(error)}`);
+			}
 			return null;
 		}
 		throw new Error(`failed to read ${tarball}: ${errorMessage(error)}`);
@@ -720,6 +726,7 @@ async function build(opts: BuildOptions): Promise<void> {
 	// --only: the target platform (all tools for it) or the facade (all its
 	// platforms). Facade packages themselves are only built when named.
 	const builtByFacade = new Map<string, Target[]>(matrix.facades.map((f) => [f.name, []]));
+	const rejectedArchives: string[] = [];
 
 	for (const target of matrix.targets) {
 		const selectedFacades = matrix.facades.filter(
@@ -727,7 +734,7 @@ async function build(opts: BuildOptions): Promise<void> {
 		);
 		if (selectedFacades.length === 0) continue;
 
-		const binaries = await extractTargetBinaries(matrix, target, opts);
+		const binaries = await extractTargetBinaries(matrix, target, opts, rejectedArchives);
 		if (!binaries) continue;
 
 		for (const facade of selectedFacades) {
@@ -764,6 +771,7 @@ async function build(opts: BuildOptions): Promise<void> {
 		await withLogGroup(bundle.name, () => buildBundle(matrix, bundle, opts.version, meta));
 	}
 
+	if (rejectedArchives.length > 0) await writeJson(join(distDir, 'rejected-archives.json'), rejectedArchives);
 	await packPackages();
 }
 
