@@ -16,6 +16,28 @@ When bumping the workspace version after a catalog refresh:
 
 ## [Unreleased]
 
+### Added
+
+- Recognize CSS Images 5 `mesh-gradient()` and `freeform-gradient()` in
+  gradient values. The linter requires every mesh row to have the same number
+  of points.
+
+### Changed
+
+- Refresh the SVG catalog and generated Tree-sitter grammar from upstream.
+  Browser compatibility data now uses MDN Browser Compat Data 8.1.14 and Web
+  Features 3.51.0.
+- Install and start the three npm binaries on all supported release targets
+  before publishing, including experimental targets when their archives are
+  built.
+
+### Fixed
+
+- Link catalog values that use CSS grammars to the spec that defines the
+  grammar. For example, `word-break` now links to CSS Text 4.
+- Fix PowerPC64LE Linux binaries crashing on startup with newer glibc, without
+  raising the minimum glibc version.
+
 ## [0.7.1] - 2026-12-13
 
 ### Fixed
