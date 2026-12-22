@@ -4,3 +4,11 @@ image = "ghcr.io/cross-rs/aarch64-unknown-freebsd@sha256:317107ff710735ba2ab91d7
 
 [target.loongarch64-unknown-linux-gnu]
 image = "ghcr.io/cross-rs/loongarch64-unknown-linux-gnu@sha256:7331701ea4c970265eaddb82d8fd4345fbcc90bd8dd1604f147903c08ede8575"
+
+# The image's GNU ld mislinks Rust's weak gettid call on newer glibc.
+# Use the linker that ships with Rust, but keep the image's compiler and sysroot.
+[target.powerpc64le-unknown-linux-gnu]
+pre-build = ["mkdir -p /opt/svg-linker && ln -s /rust/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld /opt/svg-linker/ld"]
+
+[target.powerpc64le-unknown-linux-gnu.env]
+passthrough = ["CARGO_TARGET_POWERPC64LE_UNKNOWN_LINUX_GNU_RUSTFLAGS=-Clink-arg=-B/opt/svg-linker/"]
