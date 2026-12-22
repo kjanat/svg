@@ -91,7 +91,7 @@ export function runtimeMatrix(manifest) {
 			assert.equal(os, 'linux', 'Container runtime must target Linux');
 			const alpine = /^(?:node:\d+-alpine|alpine:\d+\.\d+)$/.test(container);
 			assert(
-				alpine || /^(?:node:\d+-(?:bookworm|trixie)-slim|debian:forky-slim|svg-runtime:loong64)$/.test(container),
+				alpine || /^(?:node:\d+-(?:bookworm|trixie)-slim|debian:forky-slim|svg-runtime:(?:i386|loong64))$/.test(container),
 				'Unsupported runtime container',
 			);
 			assert(target.libc?.includes(alpine ? 'musl' : 'glibc'), 'Container libc does not match target');

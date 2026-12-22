@@ -246,7 +246,7 @@
 			"tier": 2,
 			"runtime": {
 				"runner": "ubuntu-26.04",
-				"container": "debian:forky-slim",
+				"container": "svg-runtime:i386",
 				"platform": "linux/386"
 			}
 		},

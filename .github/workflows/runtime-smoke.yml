@@ -61,29 +61,35 @@ jobs:
         if: steps.availability.outputs.skip == 'false' && matrix.emulator != ''
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with: { platforms: "${{ matrix.emulator }}" }
-      - name: bootstrap Debian LoongArch runtime
-        if: steps.availability.outputs.skip == 'false' && matrix.platform == 'linux/loong64'
+      - name: bootstrap Debian runtime on the runner
+        if: steps.availability.outputs.skip == 'false' && startsWith(matrix.container, 'svg-runtime:')
         shell: bash
+        env:
+          RUNTIME_CONTAINER: ${{ matrix.container }}
+          RUNTIME_PLATFORM: ${{ matrix.platform }}
         run: |
+          packages=(arch-test debian-archive-keyring mmdebstrap)
+          case "${RUNTIME_PLATFORM}" in
+            linux/386) arch=i386; suite=forky ;;
+            linux/loong64) arch=loong64; suite=sid; packages+=(qemu-user-binfmt) ;;
+            *) exit 1 ;;
+          esac
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends arch-test debian-archive-keyring mmdebstrap qemu-user-binfmt
-          sudo systemctl restart systemd-binfmt.service
-          sudo mmdebstrap --architectures=loong64 --variant=minbase --include=nodejs,npm \
-            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg sid \
-            "${RUNNER_TEMP}/loong64.tar" https://deb.debian.org/debian
-          docker import --platform linux/loong64 "${RUNNER_TEMP}/loong64.tar" svg-runtime:loong64
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+          if [[ "${arch}" == loong64 ]]; then sudo systemctl restart systemd-binfmt.service; fi
+          sudo mmdebstrap --architectures="${arch}" --variant=minbase --include=nodejs,npm \
+            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg "${suite}" \
+            "${RUNNER_TEMP}/svg-runtime.tar" https://deb.debian.org/debian
+          docker import --platform "${RUNTIME_PLATFORM}" "${RUNNER_TEMP}/svg-runtime.tar" "${RUNTIME_CONTAINER}"
       - name: archive and npm install smoke in target Linux container
         if: steps.availability.outputs.skip == 'false' && matrix.container != ''
         shell: bash
         env:
           RUNTIME_CONTAINER: ${{ matrix.container }}
           RUNTIME_PLATFORM: ${{ matrix.platform }}
-          QEMU_CPU: ${{ matrix.platform == 'linux/ppc64le' && 'power10' || '' }}
         run: |
           platform=()
           if [[ -n "${RUNTIME_PLATFORM}" ]]; then platform=(--platform "${RUNTIME_PLATFORM}"); fi
-          if [[ "${RUNTIME_PLATFORM}" == linux/386 && "${RUNTIME_CONTAINER}" == debian:* ]]; then platform+=(--network host); fi
-          if [[ -n "${QEMU_CPU}" ]]; then platform+=(--env QEMU_CPU); fi
           docker run --rm "${platform[@]}" --volume "${PWD}:/work" --workdir /work \
             --volume "${GITHUB_STEP_SUMMARY}:/step-summary" --env GITHUB_STEP_SUMMARY=/step-summary \
             --env RELEASE_TAG --env HOST_PKG --env RUNTIME_CONTAINER --env SMOKE_NPM_VERSION \
