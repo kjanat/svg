@@ -3,6 +3,7 @@
 // the delegated preparation workflow and the local version check.
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath, URL } from 'node:url';
 
 /**
  * @typedef {object} Carrier
@@ -11,7 +12,7 @@ import { readFileSync } from 'node:fs';
  */
 
 /** @type {{ streams: { main: { versionFiles: { path: string; format: string; pattern?: string; template?: string }[] } } }} */
-const configuration = JSON.parse(readFileSync(new URL('../../beepboop.json', import.meta.url), 'utf8'));
+const configuration = JSON.parse(readFileSync(fileURLToPath(new URL('../../beepboop.json', import.meta.url)), 'utf8'));
 
 /** @type {Carrier[]} */
 export const carriers = configuration.streams.main.versionFiles.flatMap(rule => {
