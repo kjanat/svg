@@ -18,7 +18,7 @@ for (const carrier of carriers) {
 		continue;
 	}
 	for (const match of matches) {
-		if (match.groups?.version !== version) {
+		if (match.groups?.version !== carrier.value(version)) {
 			mismatches.push(`${carrier.file}: ${match[0]} (workspace is ${version})`);
 		}
 	}

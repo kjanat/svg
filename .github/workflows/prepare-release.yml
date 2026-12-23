@@ -19,7 +19,7 @@ jobs:
           stream: main
           operation: prepare
       - uses: actions/checkout@v7
-        with: { ref: "${{ github.sha }}", persist-credentials: false }
+        with: { ref: "${{ fromJSON(steps.begin.outputs.context).sourceSha }}", persist-credentials: false }
       - parallel:
           - uses: kjanat/mise-action@v6
             with: { install_args: just }
@@ -33,9 +33,10 @@ jobs:
           - uses: denoland/setup-deno@v2
           - uses: kjanat/setup-zig@v3
             with: { version: 0.16.0 }
-      - name: Apply configured version files
-        env: { RELEASE_VERSION: "${{ fromJSON(steps.begin.outputs.context).version }}" }
-        run: bun scripts/release-version.ts "${RELEASE_VERSION}"
+      - uses: kjanat/beepboop/actions/prepare@v1
+        with:
+          context: ${{ steps.begin.outputs.context }}
+          mode: apply
 
       - parallel:
           - name: Refresh Cargo.lock
@@ -46,25 +47,13 @@ jobs:
             run: uv lock
       - name: Install dependencies
         run: bun install --force
-      - name: Regenerate grammars
-        run: just generate-grammars
       - name: Install nightly rustfmt before formatting in parallel
         run: rustup toolchain install nightly --profile minimal --component rustfmt
       - name: Check formatting
         run: bunx kfmt --diff
       - run: just verify
 
-      - uses: kjanat/beepboop/actions/pull-request@v1
+      - uses: kjanat/beepboop/actions/prepare@v1
         with:
-          branch: release/next-version
-          base: master
-          labels: release
-          assignees: kjanat
-          title: "chore(release): v${{ fromJSON(steps.begin.outputs.context).version }}"
-          body: |
-            Prepare v${{ fromJSON(steps.begin.outputs.context).version }} with coordinated manifests, lockfiles and generated grammar metadata.
-
-            TODO:
-            - [ ] Review `CHANGELOG.md` before merging
-
-            **Merging publishes** the release *once its checks pass*.
+          context: ${{ steps.begin.outputs.context }}
+          mode: submit
