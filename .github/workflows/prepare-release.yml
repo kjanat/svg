@@ -19,7 +19,7 @@ jobs:
           stream: main
           operation: prepare
       - uses: actions/checkout@v7
-        with: { ref: "${{ github.sha }}", persist-credentials: false }
+        with: { ref: "${{ fromJSON(steps.begin.outputs.context).sourceSha }}", persist-credentials: false }
       - parallel:
           - uses: kjanat/mise-action@v6
             with: { install_args: just }
